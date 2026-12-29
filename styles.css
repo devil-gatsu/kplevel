@@ -1,0 +1,82 @@
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  background: #0d0d14;
+  overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  font-family: monospace;
+}
+
+#game {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+canvas {
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* D-pad virtual para toque */
+#touch-controls {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+}
+
+.tc-btn {
+  position: absolute;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20, 22, 36, 0.45);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-radius: 14px;
+  color: #fff;
+  font-size: 22px;
+  font-weight: bold;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  backdrop-filter: blur(2px);
+  -webkit-tap-highlight-color: transparent;
+}
+.tc-btn:active { background: rgba(255, 209, 102, 0.55); }
+
+#btn-up    { left: 70px;  bottom: 120px; width: 58px; height: 58px; }
+#btn-down  { left: 70px;  bottom: 20px;  width: 58px; height: 58px; }
+#btn-left  { left: 12px;  bottom: 70px;  width: 58px; height: 58px; }
+#btn-right { left: 128px; bottom: 70px;  width: 58px; height: 58px; }
+#btn-act   { right: 24px; bottom: 60px;  width: 74px; height: 74px; border-radius: 50%; font-size: 20px; }
+#btn-bookp { right: 34px; bottom: 150px; width: 54px; height: 54px; border-radius: 50%; font-size: 20px; }
+
+/* Aviso de rotação em celulares na vertical */
+#rotate-hint {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #0d0d14;
+  color: #ffd166;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 16px;
+  padding: 24px;
+}
+@media (orientation: portrait) and (max-width: 900px) and (pointer: coarse) {
+  #rotate-hint { display: flex; }
+}

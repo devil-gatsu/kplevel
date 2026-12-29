@@ -1,0 +1,1276 @@
+{
+  "season": 1,
+  "seasonName": "Era do Conhecimento",
+  "map": {
+    "name": "LukeLevel — Temporada 1",
+    "tileSize": 32,
+    "widthTiles": 256,
+    "heightTiles": 192,
+    "pixelWidth": 8192,
+    "pixelHeight": 6144,
+    "encounterTileTypes": [
+      "tall_grass",
+      "forest_floor",
+      "cave_floor"
+    ],
+    "stepEncounterChance": {
+      "tall_grass": 0.1,
+      "forest_floor": 0.08,
+      "cave_floor": 0.12
+    },
+    "notes": "Encontros somente em mato alto, floresta e cavernas. Spawns geram apenas o estágio inicial. Evoluções 2/final vêm de nível/vínculo. Caminhos, praças, água e interiores não geram encontros.",
+    "travelModel": {
+      "type": "boundary_transitions",
+      "description": "A viagem entre cidades/áreas ocorre nos pontos-limite sinalizados (placas/portões) nas bordas entre regiões; cruzar um ponto-limite transita para a próxima área/cidade.",
+      "world": "Mapa grande contínuo (256x192) dividido em áreas de cidade e rota"
+    }
+  },
+  "cities": [
+    {
+      "id": 1,
+      "name": "Aldeia Primor",
+      "raceFocus": "Normal",
+      "suggestedOrder": 1,
+      "centerTile": {
+        "x": 56,
+        "y": 150
+      },
+      "zoneRect": {
+        "x": 34,
+        "y": 133,
+        "w": 44,
+        "h": 34
+      },
+      "levelBand": {
+        "min": 2,
+        "max": 5
+      },
+      "guardian": {
+        "name": "Marta",
+        "seal": "Selo Raiz",
+        "teamDex": [
+          4,
+          3
+        ],
+        "teamNames": [
+          "Pipim",
+          "Lanefim"
+        ]
+      },
+      "facilities": {
+        "medicalCenterTile": {
+          "x": 50,
+          "y": 146
+        },
+        "marketTile": {
+          "x": 62,
+          "y": 146
+        },
+        "houses": 6,
+        "hasPlazaSign": true,
+        "medicalCenterLabel": "Centro de Cura (hospital)",
+        "accessibleThemeBuildings": true,
+        "buildingAccess": "Prédios temáticos acessíveis: alguns só para entrar/explorar; outros com interação (NPCs, Market e Centro de Cura/hospital)."
+      },
+      "wildAreas": [
+        {
+          "name": "Campos e Bordas de Floresta",
+          "type": "tall_grass",
+          "rect": {
+            "x": 34,
+            "y": 160,
+            "w": 30,
+            "h": 18
+          },
+          "spawns": [
+            {
+              "dex": 1,
+              "name": "Bambim",
+              "stage": 1,
+              "weight": 30,
+              "levelMin": 2,
+              "levelMax": 5
+            },
+            {
+              "dex": 3,
+              "name": "Lanefim",
+              "stage": 1,
+              "weight": 30,
+              "levelMin": 2,
+              "levelMax": 5
+            },
+            {
+              "dex": 6,
+              "name": "Pernim",
+              "stage": 1,
+              "weight": 30,
+              "levelMin": 2,
+              "levelMax": 5
+            },
+            {
+              "dex": 7,
+              "name": "Tatulim",
+              "stage": 1,
+              "weight": 10,
+              "levelMin": 3,
+              "levelMax": 6
+            }
+          ]
+        },
+        {
+          "name": "Jardins e Canteiros de Mato Alto",
+          "type": "tall_grass",
+          "rect": {
+            "x": 48,
+            "y": 138,
+            "w": 20,
+            "h": 12
+          },
+          "spawns": [
+            {
+              "dex": 4,
+              "name": "Pipim",
+              "stage": 1,
+              "weight": 30,
+              "levelMin": 2,
+              "levelMax": 4
+            },
+            {
+              "dex": 8,
+              "name": "Ronronim",
+              "stage": 1,
+              "weight": 15,
+              "levelMin": 2,
+              "levelMax": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Vila Lagoa Serena",
+      "raceFocus": "Água",
+      "suggestedOrder": 2,
+      "centerTile": {
+        "x": 150,
+        "y": 150
+      },
+      "zoneRect": {
+        "x": 128,
+        "y": 133,
+        "w": 44,
+        "h": 34
+      },
+      "levelBand": {
+        "min": 4,
+        "max": 8
+      },
+      "guardian": {
+        "name": "Marina",
+        "seal": "Selo Maré",
+        "teamDex": [
+          9,
+          12
+        ],
+        "teamNames": [
+          "Peixim",
+          "Testudim"
+        ]
+      },
+      "facilities": {
+        "medicalCenterTile": {
+          "x": 144,
+          "y": 146
+        },
+        "marketTile": {
+          "x": 156,
+          "y": 146
+        },
+        "houses": 5,
+        "hasPlazaSign": true,
+        "medicalCenterLabel": "Centro de Cura (hospital)",
+        "accessibleThemeBuildings": true,
+        "buildingAccess": "Prédios temáticos acessíveis: alguns só para entrar/explorar; outros com interação (NPCs, Market e Centro de Cura/hospital)."
+      },
+      "wildAreas": [
+        {
+          "name": "Brejo e Margens do Lago",
+          "type": "tall_grass",
+          "rect": {
+            "x": 160,
+            "y": 132,
+            "w": 34,
+            "h": 30
+          },
+          "spawns": [
+            {
+              "dex": 9,
+              "name": "Peixim",
+              "stage": 1,
+              "weight": 30,
+              "levelMin": 4,
+              "levelMax": 7
+            },
+            {
+              "dex": 10,
+              "name": "Girim",
+              "stage": 1,
+              "weight": 30,
+              "levelMin": 4,
+              "levelMax": 7
+            },
+            {
+              "dex": 12,
+              "name": "Testudim",
+              "stage": 1,
+              "weight": 20,
+              "levelMin": 5,
+              "levelMax": 8
+            },
+            {
+              "dex": 27,
+              "name": "Libelim",
+              "stage": 1,
+              "weight": 15,
+              "levelMin": 4,
+              "levelMax": 8
+            },
+            {
+              "dex": 11,
+              "name": "Lagostim",
+              "stage": 1,
+              "weight": 15,
+              "levelMin": 5,
+              "levelMax": 8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Porto Maré Alta",
+      "raceFocus": "Água",
+      "suggestedOrder": 3,
+      "centerTile": {
+        "x": 220,
+        "y": 96
+      },
+      "zoneRect": {
+        "x": 198,
+        "y": 79,
+        "w": 44,
+        "h": 34
+      },
+      "levelBand": {
+        "min": 6,
+        "max": 10
+      },
+      "guardian": {
+        "name": "Capitão Bento",
+        "seal": "Selo Porto",
+        "teamDex": [
+          14,
+          13
+        ],
+        "teamNames": [
+          "Marim",
+          "Lontrin"
+        ]
+      },
+      "facilities": {
+        "medicalCenterTile": {
+          "x": 214,
+          "y": 92
+        },
+        "marketTile": {
+          "x": 226,
+          "y": 92
+        },
+        "houses": 6,
+        "hasPlazaSign": true,
+        "medicalCenterLabel": "Centro de Cura (hospital)",
+        "accessibleThemeBuildings": true,
+        "buildingAccess": "Prédios temáticos acessíveis: alguns só para entrar/explorar; outros com interação (NPCs, Market e Centro de Cura/hospital)."
+      },
+      "wildAreas": [
+        {
+          "name": "Canaviais e Jardins Floridos",
+          "type": "tall_grass",
+          "rect": {
+            "x": 198,
+            "y": 104,
+            "w": 30,
+            "h": 14
+          },
+          "spawns": [
+            {
+              "dex": 14,
+              "name": "Marim",
+              "stage": 1,
+              "weight": 25,
+              "levelMin": 6,
+              "levelMax": 9
+            },
+            {
+              "dex": 13,
+              "name": "Lontrin",
+              "stage": 1,
+              "weight": 25,
+              "levelMin": 6,
+              "levelMax": 10
+            },
+            {
+              "dex": 24,
+              "name": "Zumbim",
+              "stage": 1,
+              "weight": 20,
+              "levelMin": 6,
+              "levelMax": 9
+            },
+            {
+              "dex": 11,
+              "name": "Lagostim",
+              "stage": 1,
+              "weight": 10,
+              "levelMin": 6,
+              "levelMax": 9
+            }
+          ]
+        },
+        {
+          "name": "Margem Oeste do Lago",
+          "type": "tall_grass",
+          "rect": {
+            "x": 172,
+            "y": 88,
+            "w": 24,
+            "h": 20
+          },
+          "spawns": [
+            {
+              "dex": 15,
+              "name": "Sirenim",
+              "stage": 1,
+              "weight": 3,
+              "levelMin": 7,
+              "levelMax": 10
+            },
+            {
+              "dex": 14,
+              "name": "Marim",
+              "stage": 1,
+              "weight": 15,
+              "levelMin": 6,
+              "levelMax": 9
+            },
+            {
+              "dex": 9,
+              "name": "Peixim",
+              "stage": 1,
+              "weight": 10,
+              "levelMin": 6,
+              "levelMax": 8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Cidade Brasa Viva",
+      "raceFocus": "Fogo",
+      "suggestedOrder": 4,
+      "centerTile": {
+        "x": 150,
+        "y": 64
+      },
+      "zoneRect": {
+        "x": 128,
+        "y": 47,
+        "w": 44,
+        "h": 34
+      },
+      "levelBand": {
+        "min": 11,
+        "max": 15
+      },
+      "guardian": {
+        "name": "Rhea, a Forjadora",
+        "seal": "Selo Brasa",
+        "teamDex": [
+          16,
+          20
+        ],
+        "teamNames": [
+          "Fagulim",
+          "Brascar"
+        ]
+      },
+      "facilities": {
+        "medicalCenterTile": {
+          "x": 144,
+          "y": 60
+        },
+        "marketTile": {
+          "x": 156,
+          "y": 60
+        },
+        "houses": 5,
+        "hasPlazaSign": true,
+        "medicalCenterLabel": "Centro de Cura (hospital)",
+        "accessibleThemeBuildings": true,
+        "buildingAccess": "Prédios temáticos acessíveis: alguns só para entrar/explorar; outros com interação (NPCs, Market e Centro de Cura/hospital)."
+      },
+      "wildAreas": [
+        {
+          "name": "Caldeira e Forjas Abandonadas",
+          "type": "tall_grass",
+          "rect": {
+            "x": 128,
+            "y": 70,
+            "w": 40,
+            "h": 18
+          },
+          "spawns": [
+            {
+              "dex": 16,
+              "name": "Fagulim",
+              "stage": 1,
+              "weight": 25,
+              "levelMin": 11,
+              "levelMax": 14
+            },
+            {
+              "dex": 17,
+              "name": "Lagartim",
+              "stage": 1,
+              "weight": 20,
+              "levelMin": 11,
+              "levelMax": 14
+            },
+            {
+              "dex": 20,
+              "name": "Brascar",
+              "stage": 1,
+              "weight": 15,
+              "levelMin": 12,
+              "levelMax": 15
+            },
+            {
+              "dex": 22,
+              "name": "Sibilim",
+              "stage": 1,
+              "weight": 15,
+              "levelMin": 12,
+              "levelMax": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Vale da Aurora",
+      "raceFocus": "Luz",
+      "suggestedOrder": 5,
+      "centerTile": {
+        "x": 220,
+        "y": 32
+      },
+      "zoneRect": {
+        "x": 198,
+        "y": 15,
+        "w": 44,
+        "h": 34
+      },
+      "levelBand": {
+        "min": 14,
+        "max": 19
+      },
+      "guardian": {
+        "name": "Solene",
+        "seal": "Selo Aurora",
+        "teamDex": [
+          34,
+          37
+        ],
+        "teamNames": [
+          "Unicornim",
+          "Cisnelim"
+        ]
+      },
+      "facilities": {
+        "medicalCenterTile": {
+          "x": 214,
+          "y": 28
+        },
+        "marketTile": {
+          "x": 226,
+          "y": 28
+        },
+        "houses": 4,
+        "hasPlazaSign": true,
+        "medicalCenterLabel": "Centro de Cura (hospital)",
+        "accessibleThemeBuildings": true,
+        "buildingAccess": "Prédios temáticos acessíveis: alguns só para entrar/explorar; outros com interação (NPCs, Market e Centro de Cura/hospital)."
+      },
+      "wildAreas": [
+        {
+          "name": "Pradarias da Aurora",
+          "type": "tall_grass",
+          "rect": {
+            "x": 198,
+            "y": 15,
+            "w": 30,
+            "h": 16
+          },
+          "spawns": [
+            {
+              "dex": 35,
+              "name": "Solim",
+              "stage": 1,
+              "weight": 25,
+              "levelMin": 14,
+              "levelMax": 17
+            },
+            {
+              "dex": 36,
+              "name": "Lampirim",
+              "stage": 1,
+              "weight": 20,
+              "levelMin": 14,
+              "levelMax": 18
+            },
+            {
+              "dex": 34,
+              "name": "Unicornim",
+              "stage": 1,
+              "weight": 15,
+              "levelMin": 15,
+              "levelMax": 19
+            }
+          ]
+        },
+        {
+          "name": "Lagos do Leste",
+          "type": "tall_grass",
+          "rect": {
+            "x": 228,
+            "y": 34,
+            "w": 20,
+            "h": 14
+          },
+          "spawns": [
+            {
+              "dex": 37,
+              "name": "Cisnelim",
+              "stage": 1,
+              "weight": 25,
+              "levelMin": 14,
+              "levelMax": 18
+            },
+            {
+              "dex": 27,
+              "name": "Libelim",
+              "stage": 1,
+              "weight": 10,
+              "levelMin": 14,
+              "levelMax": 17
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Penhasco do Sol",
+      "raceFocus": "Fogo/Vento",
+      "suggestedOrder": 6,
+      "centerTile": {
+        "x": 110,
+        "y": 32
+      },
+      "zoneRect": {
+        "x": 88,
+        "y": 15,
+        "w": 44,
+        "h": 34
+      },
+      "levelBand": {
+        "min": 10,
+        "max": 14
+      },
+      "guardian": {
+        "name": "Solano",
+        "seal": "Selo Penhasco",
+        "teamDex": [
+          21,
+          29
+        ],
+        "teamNames": [
+          "Cabrim",
+          "Ventrim"
+        ]
+      },
+      "facilities": {
+        "medicalCenterTile": {
+          "x": 104,
+          "y": 28
+        },
+        "marketTile": {
+          "x": 116,
+          "y": 28
+        },
+        "houses": 4,
+        "hasPlazaSign": true,
+        "medicalCenterLabel": "Centro de Cura (hospital)",
+        "accessibleThemeBuildings": true,
+        "buildingAccess": "Prédios temáticos acessíveis: alguns só para entrar/explorar; outros com interação (NPCs, Market e Centro de Cura/hospital)."
+      },
+      "wildAreas": [
+        {
+          "name": "Penhascos e Clarões Secos",
+          "type": "tall_grass",
+          "rect": {
+            "x": 88,
+            "y": 15,
+            "w": 24,
+            "h": 16
+          },
+          "spawns": [
+            {
+              "dex": 21,
+              "name": "Cabrim",
+              "stage": 1,
+              "weight": 30,
+              "levelMin": 10,
+              "levelMax": 13
+            },
+            {
+              "dex": 29,
+              "name": "Ventrim",
+              "stage": 1,
+              "weight": 25,
+              "levelMin": 10,
+              "levelMax": 14
+            },
+            {
+              "dex": 18,
+              "name": "Faísque",
+              "stage": 1,
+              "weight": 6,
+              "levelMin": 11,
+              "levelMax": 14
+            },
+            {
+              "dex": 26,
+              "name": "Dracorim",
+              "stage": 1,
+              "weight": 1,
+              "levelMin": 12,
+              "levelMax": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Alto Céu",
+      "raceFocus": "Vento",
+      "suggestedOrder": 7,
+      "centerTile": {
+        "x": 28,
+        "y": 32
+      },
+      "zoneRect": {
+        "x": 6,
+        "y": 15,
+        "w": 44,
+        "h": 34
+      },
+      "levelBand": {
+        "min": 12,
+        "max": 16
+      },
+      "guardian": {
+        "name": "Aeliana",
+        "seal": "Selo Céu",
+        "teamDex": [
+          23,
+          28
+        ],
+        "teamNames": [
+          "Penim",
+          "Corujim"
+        ]
+      },
+      "facilities": {
+        "medicalCenterTile": {
+          "x": 22,
+          "y": 28
+        },
+        "marketTile": {
+          "x": 34,
+          "y": 28
+        },
+        "houses": 4,
+        "hasPlazaSign": true,
+        "medicalCenterLabel": "Centro de Cura (hospital)",
+        "accessibleThemeBuildings": true,
+        "buildingAccess": "Prédios temáticos acessíveis: alguns só para entrar/explorar; outros com interação (NPCs, Market e Centro de Cura/hospital)."
+      },
+      "wildAreas": [
+        {
+          "name": "Copas Altas e Cavernas",
+          "type": "forest_floor",
+          "rect": {
+            "x": 6,
+            "y": 20,
+            "w": 26,
+            "h": 18
+          },
+          "spawns": [
+            {
+              "dex": 23,
+              "name": "Penim",
+              "stage": 1,
+              "weight": 30,
+              "levelMin": 12,
+              "levelMax": 15
+            },
+            {
+              "dex": 28,
+              "name": "Corujim",
+              "stage": 1,
+              "weight": 15,
+              "levelMin": 12,
+              "levelMax": 16
+            },
+            {
+              "dex": 25,
+              "name": "Morceguim",
+              "stage": 1,
+              "weight": 10,
+              "levelMin": 12,
+              "levelMax": 15
+            },
+            {
+              "dex": 24,
+              "name": "Zumbim",
+              "stage": 1,
+              "weight": 8,
+              "levelMin": 12,
+              "levelMax": 15
+            }
+          ]
+        },
+        {
+          "name": "Cavernas do Alto Céu",
+          "type": "cave_floor",
+          "rect": {
+            "x": 6,
+            "y": 38,
+            "w": 26,
+            "h": 12
+          },
+          "spawns": [
+            {
+              "dex": 25,
+              "name": "Morceguim",
+              "stage": 1,
+              "weight": 20,
+              "levelMin": 12,
+              "levelMax": 16
+            },
+            {
+              "dex": 28,
+              "name": "Corujim",
+              "stage": 1,
+              "weight": 5,
+              "levelMin": 12,
+              "levelMax": 16
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Vila Crepúsculo",
+      "raceFocus": "Sombra",
+      "suggestedOrder": 8,
+      "centerTile": {
+        "x": 28,
+        "y": 96
+      },
+      "zoneRect": {
+        "x": 6,
+        "y": 79,
+        "w": 44,
+        "h": 34
+      },
+      "levelBand": {
+        "min": 12,
+        "max": 17
+      },
+      "guardian": {
+        "name": "Vela",
+        "seal": "Selo Crepúsculo",
+        "teamDex": [
+          30,
+          31
+        ],
+        "teamNames": [
+          "Umbrim",
+          "Araneim"
+        ]
+      },
+      "facilities": {
+        "medicalCenterTile": {
+          "x": 22,
+          "y": 92
+        },
+        "marketTile": {
+          "x": 34,
+          "y": 92
+        },
+        "houses": 5,
+        "hasPlazaSign": true,
+        "medicalCenterLabel": "Centro de Cura (hospital)",
+        "accessibleThemeBuildings": true,
+        "buildingAccess": "Prédios temáticos acessíveis: alguns só para entrar/explorar; outros com interação (NPCs, Market e Centro de Cura/hospital)."
+      },
+      "wildAreas": [
+        {
+          "name": "Bosque do Crepúsculo",
+          "type": "forest_floor",
+          "rect": {
+            "x": 6,
+            "y": 102,
+            "w": 26,
+            "h": 14
+          },
+          "spawns": [
+            {
+              "dex": 30,
+              "name": "Umbrim",
+              "stage": 1,
+              "weight": 30,
+              "levelMin": 12,
+              "levelMax": 16
+            },
+            {
+              "dex": 31,
+              "name": "Araneim",
+              "stage": 1,
+              "weight": 20,
+              "levelMin": 12,
+              "levelMax": 16
+            }
+          ]
+        },
+        {
+          "name": "Ruínas, Cemitério de Pedra e Cavernas",
+          "type": "cave_floor",
+          "rect": {
+            "x": 30,
+            "y": 79,
+            "w": 18,
+            "h": 14
+          },
+          "spawns": [
+            {
+              "dex": 31,
+              "name": "Araneim",
+              "stage": 1,
+              "weight": 15,
+              "levelMin": 13,
+              "levelMax": 16
+            },
+            {
+              "dex": 25,
+              "name": "Morceguim",
+              "stage": 1,
+              "weight": 10,
+              "levelMin": 12,
+              "levelMax": 15
+            },
+            {
+              "dex": 32,
+              "name": "Espectrim",
+              "stage": 1,
+              "weight": 3,
+              "levelMin": 14,
+              "levelMax": 17
+            }
+          ]
+        },
+        {
+          "name": "Clareira dos Ecos",
+          "type": "tall_grass",
+          "rect": {
+            "x": 54,
+            "y": 88,
+            "w": 22,
+            "h": 16
+          },
+          "spawns": [
+            {
+              "dex": 33,
+              "name": "Cerverim",
+              "stage": 1,
+              "weight": 3,
+              "levelMin": 12,
+              "levelMax": 15
+            },
+            {
+              "dex": 30,
+              "name": "Umbrim",
+              "stage": 1,
+              "weight": 15,
+              "levelMin": 12,
+              "levelMax": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Aldeia Sussurro",
+      "raceFocus": "Fogo/Vento",
+      "suggestedOrder": 9,
+      "centerTile": {
+        "x": 28,
+        "y": 150
+      },
+      "zoneRect": {
+        "x": 6,
+        "y": 133,
+        "w": 44,
+        "h": 34
+      },
+      "levelBand": {
+        "min": 13,
+        "max": 18
+      },
+      "guardian": {
+        "name": "Liana",
+        "seal": "Selo Sussurro",
+        "teamDex": [
+          19,
+          5
+        ],
+        "teamNames": [
+          "Faiscote",
+          "Bolotim"
+        ]
+      },
+      "facilities": {
+        "medicalCenterTile": {
+          "x": 22,
+          "y": 146
+        },
+        "marketTile": {
+          "x": 34,
+          "y": 146
+        },
+        "houses": 4,
+        "hasPlazaSign": true,
+        "medicalCenterLabel": "Centro de Cura (hospital)",
+        "accessibleThemeBuildings": true,
+        "buildingAccess": "Prédios temáticos acessíveis: alguns só para entrar/explorar; outros com interação (NPCs, Market e Centro de Cura/hospital)."
+      },
+      "wildAreas": [
+        {
+          "name": "Floresta do Sussurro",
+          "type": "forest_floor",
+          "rect": {
+            "x": 6,
+            "y": 158,
+            "w": 36,
+            "h": 20
+          },
+          "spawns": [
+            {
+              "dex": 5,
+              "name": "Bolotim",
+              "stage": 1,
+              "weight": 25,
+              "levelMin": 13,
+              "levelMax": 16
+            },
+            {
+              "dex": 2,
+              "name": "Tufim",
+              "stage": 1,
+              "weight": 25,
+              "levelMin": 13,
+              "levelMax": 16
+            },
+            {
+              "dex": 23,
+              "name": "Penim",
+              "stage": 1,
+              "weight": 15,
+              "levelMin": 13,
+              "levelMax": 17
+            },
+            {
+              "dex": 28,
+              "name": "Corujim",
+              "stage": 1,
+              "weight": 8,
+              "levelMin": 14,
+              "levelMax": 18
+            },
+            {
+              "dex": 19,
+              "name": "Faiscote",
+              "stage": 1,
+              "weight": 2,
+              "levelMin": 15,
+              "levelMax": 18
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Pedrânia",
+      "raceFocus": "Elemental/Normal",
+      "suggestedOrder": 10,
+      "centerTile": {
+        "x": 220,
+        "y": 150
+      },
+      "zoneRect": {
+        "x": 198,
+        "y": 133,
+        "w": 44,
+        "h": 34
+      },
+      "levelBand": {
+        "min": 15,
+        "max": 20
+      },
+      "guardian": {
+        "name": "Anciã Rocha",
+        "seal": "Selo Pedra",
+        "teamDex": [
+          7,
+          17
+        ],
+        "teamNames": [
+          "Tatulim",
+          "Lagartim"
+        ]
+      },
+      "facilities": {
+        "medicalCenterTile": {
+          "x": 214,
+          "y": 146
+        },
+        "marketTile": {
+          "x": 226,
+          "y": 146
+        },
+        "houses": 4,
+        "hasPlazaSign": true,
+        "medicalCenterLabel": "Centro de Cura (hospital)",
+        "accessibleThemeBuildings": true,
+        "buildingAccess": "Prédios temáticos acessíveis: alguns só para entrar/explorar; outros com interação (NPCs, Market e Centro de Cura/hospital)."
+      },
+      "wildAreas": [
+        {
+          "name": "Campo de Pedras e Terra Seca",
+          "type": "tall_grass",
+          "rect": {
+            "x": 205,
+            "y": 132,
+            "w": 34,
+            "h": 22
+          },
+          "spawns": [
+            {
+              "dex": 7,
+              "name": "Tatulim",
+              "stage": 1,
+              "weight": 30,
+              "levelMin": 15,
+              "levelMax": 19
+            },
+            {
+              "dex": 17,
+              "name": "Lagartim",
+              "stage": 1,
+              "weight": 20,
+              "levelMin": 15,
+              "levelMax": 19
+            },
+            {
+              "dex": 2,
+              "name": "Tufim",
+              "stage": 1,
+              "weight": 20,
+              "levelMin": 15,
+              "levelMax": 18
+            },
+            {
+              "dex": 6,
+              "name": "Pernim",
+              "stage": 1,
+              "weight": 15,
+              "levelMin": 15,
+              "levelMax": 19
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "from": "Aldeia Primor",
+      "to": "Vila Lagoa Serena",
+      "travel": "Ponto-limite sinalizado na borda entre áreas"
+    },
+    {
+      "from": "Aldeia Primor",
+      "to": "Aldeia Sussurro",
+      "travel": "Ponto-limite sinalizado na borda entre áreas"
+    },
+    {
+      "from": "Vila Lagoa Serena",
+      "to": "Porto Maré Alta",
+      "travel": "Ponto-limite sinalizado na borda entre áreas"
+    },
+    {
+      "from": "Vila Lagoa Serena",
+      "to": "Pedrânia",
+      "travel": "Ponto-limite sinalizado na borda entre áreas"
+    },
+    {
+      "from": "Porto Maré Alta",
+      "to": "Cidade Brasa Viva",
+      "travel": "Ponto-limite sinalizado na borda entre áreas"
+    },
+    {
+      "from": "Cidade Brasa Viva",
+      "to": "Vale da Aurora",
+      "travel": "Ponto-limite sinalizado na borda entre áreas"
+    },
+    {
+      "from": "Cidade Brasa Viva",
+      "to": "Penhasco do Sol",
+      "travel": "Ponto-limite sinalizado na borda entre áreas"
+    },
+    {
+      "from": "Vale da Aurora",
+      "to": "Penhasco do Sol",
+      "travel": "Ponto-limite sinalizado na borda entre áreas"
+    },
+    {
+      "from": "Penhasco do Sol",
+      "to": "Alto Céu",
+      "travel": "Ponto-limite sinalizado na borda entre áreas"
+    },
+    {
+      "from": "Alto Céu",
+      "to": "Vila Crepúsculo",
+      "travel": "Ponto-limite sinalizado na borda entre áreas"
+    },
+    {
+      "from": "Vila Crepúsculo",
+      "to": "Aldeia Sussurro",
+      "travel": "Ponto-limite sinalizado na borda entre áreas"
+    },
+    {
+      "from": "Vila Crepúsculo",
+      "to": "Coração Partido",
+      "via": "Clareira dos Ecos",
+      "travel": "Ponto-limite sinalizado na borda entre áreas"
+    }
+  ],
+  "specialZones": [
+    {
+      "name": "Coração Partido",
+      "centerTile": {
+        "x": 128,
+        "y": 96
+      },
+      "rect": {
+        "x": 116,
+        "y": 84,
+        "w": 24,
+        "h": 24
+      },
+      "encounterDex": 38
+    },
+    {
+      "name": "Picos da Tempestade",
+      "centerTile": {
+        "x": 150,
+        "y": 14
+      },
+      "rect": {
+        "x": 138,
+        "y": 2,
+        "w": 24,
+        "h": 16
+      },
+      "encounterDex": 40
+    },
+    {
+      "name": "Clareira dos Ecos",
+      "centerTile": {
+        "x": 65,
+        "y": 96
+      },
+      "rect": {
+        "x": 54,
+        "y": 88,
+        "w": 22,
+        "h": 16
+      },
+      "encounterDex": 33
+    }
+  ],
+  "specialEncounters": [
+    {
+      "dex": 38,
+      "name": "Primiero",
+      "place": "Coração Partido",
+      "requirement": "10 selos de cidade",
+      "type": "unique_no_evolution"
+    },
+    {
+      "dex": 39,
+      "name": "Ternetura",
+      "place": "Campo de Pedras (Pedrânia)",
+      "requirement": "Selo Pedra",
+      "type": "unique_no_evolution"
+    },
+    {
+      "dex": 40,
+      "name": "Gliffu",
+      "place": "Picos da Tempestade",
+      "requirement": "Selo Penhasco ou Selo Brasa",
+      "type": "unique_no_evolution"
+    }
+  ],
+  "objectives": {
+    "main": [
+      "Visitar as 10 cidades",
+      "Conquistar os 10 Selos dos Guardiões",
+      "Completar o Bookp com 40 elementais",
+      "Levar linhagens à forma final",
+      "Encontrar Primiero, Ternetura e Gliffu",
+      "Desafio final no Coração Partido para se tornar Líder Elemental"
+    ]
+  }
+}

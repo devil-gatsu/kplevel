@@ -1,0 +1,4 @@
+node_modules/
+# Artes-fonte brutas (~1254px, 193 MB) — os sprites finais 64×64 ficam em assets/
+assets_raw/
+__pycache__/
