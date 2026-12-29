@@ -1,0 +1,1078 @@
+// Cena de exploração — grande mapa de LukeLevel (Temporada 1), Fase 2.
+// - 10 cidades ligadas por portões de ponto-limite nas bordas (modelo
+//   MapConnection do decomp: cruzar a borda pelo portão troca de área).
+// - Prédios acessíveis: pisar na porta (ou E) entra no interior (warp);
+//   Centro de Cura e Market funcionam dentro dos seus interiores.
+// - Encontros SOMENTE em mato alto / floresta / cavernas, decididos por passo.
+// - NENHUM elemental vagando pelo mapa: selvagens aparecem só no estágio inicial.
+(function () {
+  const root = typeof window !== "undefined" ? window : globalThis;
+  const TILE = 32;
+  const ENCOUNTER_CHANCE = { tall_grass: 0.10, forest_floor: 0.08, cave_floor: 0.12 };
+  const GS = () => root.GameState;
+  // Interior (casa/market/centro): salinha 15×11 tiles desenhada na origem do mundo.
+  const IW = 15, IH = 11;
+  const IDOOR = { x: 7, y: 10 };
+
+  // Altares dos Primordiais (encontros únicos fixos): hospedados nas cidades-tema
+  // (zonas plenas do mapa-múndi — Coração Partido/Picos — são expansão futura).
+  // reqSeals: ids de selo aceitos (qualquer um) ou "all" para os 10 selos.
+  const SPECIAL_SITES = {
+    10: { dex: 39, name: "Ternetura", place: "Campo de Pedras", level: 22, reqSeals: [10], reqText: "o Selo Pedra (derrote a Anciã Rocha)" },
+    6:  { dex: 40, name: "Gliffu", place: "Picos da Tempestade", level: 22, reqSeals: [6, 4], reqText: "o Selo Penhasco ou o Selo Brasa" },
+    8:  { dex: 38, name: "Primiero", place: "Coração Partido", level: 26, reqSeals: "all", reqText: "os 10 Selos de cidade" },
+  };
+  const UNIQUE_DEX = [38, 39, 40];
+
+  // Missão de NPC da cidade: capturar a espécie-emblema das redondezas.
+  function questTargetFor(city) {
+    const wa = (city.wildAreas || [])[0];
+    if (!wa || !wa.spawns || !wa.spawns.length) return null;
+    return { dexId: wa.spawns[0].dexId, habitat: wa.name, reward: 150 + (city.suggestedOrder || city.id) * 50 };
+  }
+
+  function parseData(worldScene, data) {
+    if (typeof data === "string" && data.startsWith("data:")) {
+      const parsed = JSON.parse(decodeURIComponent(data.slice(5)));
+      worldScene.registry.set("returnData", parsed);
+      return parsed;
+    }
+    return data || {};
+  }
+
+  class WorldScene extends Phaser.Scene {
+    constructor() { super("World"); }
+
+    init(data) {
+      const parsed = parseData(this, data);
+      this.returnData = parsed && parsed.returnData ? parsed.returnData : (parsed && (parsed.fromBookp || parsed.fromMarket) ? parsed : null);
+      this.startCityId = parsed.cityId || root.GameState.currentCityId || 1;
+      this.spawnAtCenter = parsed.spawnAtCenter !== false;
+      this.pendingEncounter = parsed.pendingEncounter || null;
+      this.matchup = null;
+      // Fase 2: interiores, viagem entre cidades e retorno de batalha
+      this.interior = parsed.interior || null;              // {kind, houseIndex, cityId, returnX, returnY}
+      this.interiorReturn = parsed.interiorReturn || null;  // {x, y} px na cidade ao sair do interior
+      this.spawnTile = parsed.spawnTile || null;            // {x, y} tiles absolutos (chegada de viagem)
+      this.travelNotice = parsed.travelNotice || null;      // id da cidade recém-chegada
+      this.battleResult = parsed.result || null;
+      this.guardianCityId = parsed.guardianCityId || null;
+      this.finalDuel = !!parsed.finalDuel;
+      this.battleDex = parsed.dexId || null;
+      this.guardianArmed = null;
+      this.altarArmed = null;
+      this.transitioning = false;
+      if (this.battleResult === "defeated" && root.GameState && root.GameState.lastCenterCityId) {
+        this.startCityId = root.GameState.lastCenterCityId; // blackout: acorda no Centro de Cura
+      }
+    }
+
+    create() {
+      const D = root.MONSTER_DATA;
+      const MAP = root.SEASON1_MAP;
+      GS().init();
+      this.add.text(8, 8, "", { fontSize: "12px" }).setVisible(false); // reserva câmera
+      if (this.interior) {
+        this.cameras.main.setBounds(0, 0, IW * TILE, IH * TILE);
+        this.physics.world.setBounds(0, 0, IW * TILE, IH * TILE);
+      } else {
+        this.cameras.main.setBounds(0, 0, MAP.map.width * TILE, MAP.map.height * TILE);
+        this.physics.world.setBounds(0, 0, MAP.map.width * TILE, MAP.map.height * TILE);
+      }
+      this.cameras.main.fadeIn(200, 0, 0, 0);
+
+      this.buildWorld();
+
+      // Jogador
+      const { x, y } = this.citySpawn;
+      this.player = this.physics.add.sprite(x, y, "player");
+      this.player.setCollideWorldBounds(true);
+      this.player.setDepth(10);
+      this.player.setData("isPlayer", true);
+      this.physics.add.collider(this.player, this.worldGroup);
+
+      // HUD
+      this.leadMon = GS().lead();
+      this.updateHud();
+      const hudStyle = { fontSize: "14px", color: "#fff", fontStyle: "bold", backgroundColor: "rgba(0,0,0,0.55)", padding: { x: 6, y: 3 } };
+      this.hudCity = this.add.text(10, 8, "", hudStyle).setScrollFactor(0).setDepth(1000);
+      this.hudLead = this.add.text(10, 34, "", hudStyle).setScrollFactor(0).setDepth(1000);
+      this.hudFrag = this.add.text(10, 60, "", hudStyle).setScrollFactor(0).setDepth(1000);
+      this.hudBookp = this.add.text(10, 86, "", hudStyle).setScrollFactor(0).setDepth(1000);
+      this.hudDir = this.add.text(10, 112, "", hudStyle).setScrollFactor(0).setDepth(1000);
+      this.refreshHud();
+
+      const hintStyle = { fontSize: "13px", color: "#fff", backgroundColor: "rgba(0,0,0,0.55)", padding: { x: 6, y: 3 }, align: "center" };
+      this.hint = this.add.text(8, this.scale.height - 34, "", hintStyle).setScrollFactor(0).setDepth(1000);
+
+      this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
+      this.cameras.main.setZoom(this.interior ? 1.5 : 1.15);
+
+      // Entrada pela descrição da fase de design para spawn em cidade específica
+      if (this.returnData && this.returnData.spawnHint === "centerDoor") {
+        this.player.setPosition(this.centerDoorXY.x, this.centerDoorXY.y + TILE * 2);
+      }
+      // Chegada de viagem: logo dentro do portão recíproco
+      if (this.spawnTile) {
+        this.player.setPosition(this.spawnTile.x * TILE + 16, this.spawnTile.y * TILE + 16);
+      }
+      // Saída de interior: em frente à porta do prédio
+      if (this.interiorReturn) {
+        this.player.setPosition(this.interiorReturn.x, this.interiorReturn.y);
+      }
+      // Blackout: acorda no último Centro de Cura visitado, com a equipe curada
+      if (this.battleResult === "defeated") {
+        GS().healParty();
+        if (this.centerDoorXY) {
+          this.player.setPosition(this.centerDoorXY.x, this.centerDoorXY.y + TILE * 2);
+        }
+      }
+      // Retorno de batalha vencida/captura/fuga: volta ao ponto onde o encontro começou
+      if (this.battleResult && this.battleResult !== "defeated" && GS().worldPos && GS().worldCityId === this.startCityId) {
+        this.player.setPosition(GS().worldPos.x, GS().worldPos.y);
+      }
+      // Retorno do Bookp/Market: devolve o jogador à mesma área que ele saiu
+      if (this.returnData && (this.returnData.fromBookp || this.returnData.fromMarket)) {
+        this.player.setPosition(this.returnData.playerX, this.returnData.playerY);
+      }
+      // Chegada em cidade nova: registra a visita e avisa
+      if (this.travelNotice && GS().visitedCities) {
+        GS().visitedCities.add(this.travelNotice);
+        this.setHint(`🚩 ${this.currentCity ? this.currentCity.name : ""} — cidade registrada (${GS().visitedCities.size}/10)!`, 4200);
+      }
+      // Vitória contra o Guardião: concede o Selo da cidade
+      // (ou o título de Líder Elemental, no duelo final do Coração Partido)
+      if (this.battleResult === "guardianWin" && this.finalDuel) {
+        GS().leader = true;
+        GS().addFragments(1000);
+        this.showDialog("👑 LÍDER ELEMENTAL!",
+          "O Eco Primordial se aquieta diante de você.\nVocê é o novo Líder Elemental de Lúria! ◆ +1000 fragmentos.");
+        this.refreshHud();
+      } else if (this.battleResult === "guardianWin" && this.guardianCityId && GS().seals) {
+        const g = this.currentCity && this.currentCity.guardian ? this.currentCity.guardian : null;
+        const already = GS().seals.has(this.guardianCityId);
+        GS().seals.add(this.guardianCityId);
+        GS().addFragments(300);
+        this.showDialog("🏅 Guardião derrotado!", already
+          ? "Você já tinha este selo. ◆ +300 fragmentos pela revanche!"
+          : `Você conquistou o ${g ? g.seal : "Selo"}!\n◆ +300 fragmentos. (${GS().seals.size}/10 selos)`);
+        this.refreshHud();
+      }
+      // Captura de um Primordial único: comemora na volta ao mundo
+      if (this.battleResult === "captured" && [38, 39, 40].includes(this.battleDex)) {
+        const sp = root.MONSTER_DATA && root.MONSTER_DATA.SPECIES_BY_ID[this.battleDex];
+        this.showDialog("✨ Elemental Primordial!", `${sp ? sp.name : "Primordial"} registrado no Bookp (${GS().capturedCount()}/40).\nUm encontro que acontece uma única vez na Era do Conhecimento!`);
+      }
+      GS().save(); // save automático a cada entrada numa área
+
+      // Sombras dos prédios e objetos do mundo
+      this.worldGroup.refresh();
+
+      this.encounterCooldownUntil = 0;
+      this.lastTileKey = "";
+      this.stepAccum = 0;
+      this.keys = this.input.keyboard.addKeys("W,A,S,D,UP,DOWN,LEFT,RIGHT,E,ENTER,SPACE,B");
+      this.input.keyboard.on("keydown-B", () => this.openBookp());
+    }
+
+    buildWorld() {
+      if (this.interior) { this.buildInterior(); return; }
+      const MAP = root.SEASON1_MAP;
+      const cities = MAP.cities;
+      const city = cities.find((c) => c.id === this.startCityId) || cities[0];
+      this.currentCity = city;
+      this.gates = computeGates(city); // portões de ponto-limite (um por cidade vizinha)
+
+      // ---------- área ativa: só a cidade corrente é desenhada detalhadamente ----------
+      // (o mapa-múndi 256×192 existe como dados/coordenadas; cada cidade gera seu
+      //  próprio fundo texturizado — nada de textura 8192×6144 em celulares.)
+      GS().currentCityId = city.id;
+      this.citySpawn = {
+        x: city.cityCenterTile.x * TILE + 16,
+        y: (city.cityCenterTile.y + 2) * TILE + 16,
+      };
+      this.worldGroup = this.physics.add.staticGroup();
+
+      const W = MAP.map.width, H = MAP.map.height;
+      // tiles do chão por área: desenhamos com tileSprite por cidade/região
+      // (simplificado: cada cidade tem seu retângulo; pintamos o chão da cidade atual)
+      const cityRect = city.mapRect;
+      const cx = cityRect.x * TILE, cy = cityRect.y * TILE;
+      const cw = cityRect.w * TILE, ch = cityRect.h * TILE;
+
+      // Fundo da cidade: bloco de grama (com variação via tiles menores nos arredores)
+      // Usamos tileSprites de 1 tile para cada célula da cidade (máx ~ (52*40) = ok na prática? não)
+      // Melhor: canvas único por cidade, gerado uma vez e cacheado.
+      const cityKey = "citybg_" + city.id;
+      if (!this.textures.exists(cityKey)) {
+        const g = this.make.graphics({ x: 0, y: 0, add: false });
+        const rand = mulberry32(1000 + city.id);
+        // base grama
+        g.fillStyle(0x478a3c, 1); g.fillRect(0, 0, cw, ch);
+        for (let i = 0; i < cw * ch / 900; i++) {
+          g.fillStyle(rand() > 0.5 ? 0x3a7a33 : 0x55a34a, 0.7);
+          g.fillRect(Math.floor(rand() * (cw - 4)), Math.floor(rand() * (ch - 4)), 4, 4);
+        }
+        // caminhos (retas entre centro da cidade e cada área selvagem)
+        g.fillStyle(0xc9a85f, 1);
+        const centerPx = { x: (city.cityCenterTile.x - cityRect.x) * TILE, y: (city.cityCenterTile.y - cityRect.y) * TILE };
+        (city.wildAreas || []).forEach((wa) => {
+          const wcx = (wa.rect.x + wa.rect.w / 2 - cityRect.x) * TILE;
+          const wcy = (wa.rect.y + wa.rect.h / 2 - cityRect.y) * TILE;
+          // caminho horizontal e vertical (em L)
+          const x1 = Math.min(centerPx.x, wcx), x2 = Math.max(centerPx.x, wcx);
+          const y1 = Math.min(centerPx.y, wcy), y2 = Math.max(centerPx.y, wcy);
+          g.fillRect(x1, centerPx.y - 6, x2 - x1, 12);
+          g.fillRect(wcx - 6, y1, 12, y2 - y1);
+        });
+        // praça central
+        g.fillStyle(0xb9b3a4, 1);
+        g.fillRect(centerPx.x - 3 * TILE, centerPx.y - 3 * TILE, 6 * TILE, 6 * TILE);
+        g.lineStyle(2, 0x8f897b, 0.8);
+        for (let i = -3; i <= 3; i++) {
+          g.beginPath(); g.moveTo(centerPx.x + i * TILE, centerPx.y - 3 * TILE); g.lineTo(centerPx.x + i * TILE, centerPx.y + 3 * TILE); g.strokePath();
+          g.beginPath(); g.moveTo(centerPx.x - 3 * TILE, centerPx.y + i * TILE); g.lineTo(centerPx.x + 3 * TILE, centerPx.y + i * TILE); g.strokePath();
+        }
+        // áreas selvagens
+        (city.wildAreas || []).forEach((wa) => {
+          const x = (wa.rect.x - cityRect.x) * TILE, y = (wa.rect.y - cityRect.y) * TILE;
+          const w = wa.rect.w * TILE, h = wa.rect.h * TILE;
+          if (wa.type === "tall_grass") {
+            g.fillStyle(0x2f6b2c, 1); g.fillRect(x, y, w, h);
+            const r2 = mulberry32(wa.rect.x * 31 + wa.rect.y);
+            g.fillStyle(0x4fae4a, 1);
+            for (let i = 0; i < (w * h) / 180; i++) {
+              const bx = x + Math.floor(r2() * (w - 3)), by = y + Math.floor(r2() * (h - 10));
+              g.fillRect(bx, by, 2, 9); g.fillRect(bx - 1, by + 3, 1, 5); g.fillRect(bx + 2, by + 4, 1, 4);
+            }
+          } else if (wa.type === "forest_floor") {
+            g.fillStyle(0x274d26, 1); g.fillRect(x, y, w, h);
+            const r2 = mulberry32(wa.rect.x * 17 + wa.rect.y * 7);
+            for (let i = 0; i < (w * h) / 900; i++) {
+              g.fillStyle(r2() > 0.5 ? 0x6b4a2b : 0x3a6b35, 0.8);
+              g.fillRect(x + Math.floor(r2() * (w - 4)), y + Math.floor(r2() * (h - 4)), 4, 4);
+            }
+            // troncos de árvores
+            g.fillStyle(0x5a3d22, 1);
+            for (let i = 0; i < (w * h) / 5200; i++) {
+              const tx = x + 24 + Math.floor(r2() * (w - 48)), ty = y + 20 + Math.floor(r2() * (h - 44));
+              g.fillRect(tx, ty, 8, 14);
+              g.fillStyle(0x2e6b2a, 1); g.fillCircle(tx + 4, ty + 2, 16);
+              g.fillStyle(0x5a3d22, 1);
+            }
+          } else if (wa.type === "cave_floor") {
+            g.fillStyle(0x4a4a55, 1); g.fillRect(x, y, w, h);
+            const r2 = mulberry32(wa.rect.x * 13 + wa.rect.y * 3);
+            for (let i = 0; i < (w * h) / 600; i++) {
+              g.fillStyle(r2() > 0.5 ? 0x3a3a44 : 0x5d5d6b, 0.8);
+              g.fillRect(x + Math.floor(r2() * (w - 5)), y + Math.floor(r2() * (h - 5)), 5, 5);
+            }
+            g.lineStyle(2, 0x2d2d36, 1);
+            for (let i = 0; i < (w * h) / 6000; i++) {
+              const sx = x + Math.floor(r2() * w), sy = y + Math.floor(r2() * h);
+              g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + 16, sy + 6); g.lineTo(sx + 30, sy + 2); g.strokePath();
+            }
+          }
+        });
+        g.generateTexture(cityKey, cw, ch);
+        g.destroy();
+      }
+      this.bgCity = this.add.image(cx, cy, cityKey).setOrigin(0, 0).setDepth(1);
+
+      // ---------- bordas do retângulo da cidade (muro de pedra com aberturas) ----------
+      const border = this.add.graphics().setDepth(5);
+      border.fillStyle(0x6e6e7a, 1);
+      const fence = (tx, ty, w, h) => {
+        border.fillRect(tx * TILE, ty * TILE, w * TILE, 6); // topo do muro
+        border.fillStyle(0x8a8a96, 1);
+        for (let i = 0; i < w; i++) border.fillRect(tx * TILE + i * TILE + 4, ty * TILE - 4, 6, 10);
+        border.fillStyle(0x6e6e7a, 1);
+      };
+      // muro superior/inferior/esquerdo/direito (4 aberturas: N/E/S/W — uma por rota)
+      const gaps = this.boundaryGaps(city);
+      border.fillStyle(0x6e6e7a, 1);
+      // desenha o muro tile a tile exceto nos gaps
+      for (let x = cityRect.x; x < cityRect.x + cityRect.w; x++) {
+        if (!gaps.top.includes(x)) border.fillRect(x * TILE, (cityRect.y) * TILE, TILE, 8);
+        if (!gaps.bottom.includes(x)) border.fillRect(x * TILE, (cityRect.y + cityRect.h - 1) * TILE, TILE, 8);
+      }
+      for (let y = cityRect.y; y < cityRect.y + cityRect.h; y++) {
+        if (!gaps.left.includes(y)) border.fillRect((cityRect.x) * TILE, y * TILE, TILE, 8);
+        if (!gaps.right.includes(y)) border.fillRect((cityRect.x + cityRect.w - 1) * TILE, y * TILE, TILE, 8);
+      }
+      // estacas dos muros
+      border.fillStyle(0x8a8a96, 1);
+      for (let x = cityRect.x; x < cityRect.x + cityRect.w; x += 2) {
+        if (!gaps.top.includes(x)) border.fillRect(x * TILE + 4, cityRect.y * TILE - 4, 8, 12);
+        if (!gaps.bottom.includes(x)) border.fillRect(x * TILE + 4, (cityRect.y + cityRect.h) * TILE - 4, 8, 12);
+      }
+
+      // ---------- caminhos além dos portões (ponto-limite) ----------
+      const pathG = this.add.graphics().setDepth(2);
+      pathG.fillStyle(0xc9a85f, 1);
+      (this.gates || []).forEach((gt) => {
+        if (gt.side === "top") pathG.fillRect(gt.along[0] * TILE, (cityRect.y - 2) * TILE, 2 * TILE, 2 * TILE);
+        else if (gt.side === "bottom") pathG.fillRect(gt.along[0] * TILE, (cityRect.y + cityRect.h) * TILE, 2 * TILE, 2 * TILE);
+        else if (gt.side === "left") pathG.fillRect((cityRect.x - 2) * TILE, gt.along[0] * TILE, 2 * TILE, 2 * TILE);
+        else pathG.fillRect((cityRect.x + cityRect.w) * TILE, gt.along[0] * TILE, 2 * TILE, 2 * TILE);
+      });
+
+      // ---------- prédios temáticos ----------
+      this.facilities = createFacilities(this, city, { cx, cy, TILE });
+      this.centerDoorXY = this.facilities.centerDoor;
+      this.doors = this.facilities.doors || []; // tiles de porta (warp p/ interior)
+
+      // ---------- NPCs ----------
+      this.npcs = createNpcs(this, city);
+
+      // ---------- Altar de Primordial (encontro único, se a cidade tem um) ----------
+      this.altar = null;
+      const site = SPECIAL_SITES[city.id];
+      if (site) {
+        const ax = city.cityCenterTile.x + 6, ay = city.cityCenterTile.y - 4;
+        const glow = this.add.graphics().setDepth(3);
+        glow.fillStyle(0x9b5de5, 0.35);
+        glow.fillCircle(ax * TILE + 16, ay * TILE + 16, 26);
+        const rockImg = this.add.image(ax * TILE + 16, ay * TILE + 16, "rock").setScale(1.6).setDepth(6);
+        this.physics.add.existing(rockImg, true);
+        this.worldGroup.add(rockImg);
+        this.altar = { sprite: rockImg, site, tx: ax, ty: ay };
+      }
+
+      // ---------- placas de ponto-limite ----------
+      this.createBoundarySigns(city, gaps);
+
+      // Limites sólidos da área (fora do retângulo da cidade é bloqueio)
+      this.createAreaBounds(cityRect);
+    }
+
+    boundaryGaps(city) {
+      // Aberturas no muro = união dos tiles de todos os portões da cidade.
+      const out = { top: [], bottom: [], left: [], right: [] };
+      computeGates(city).forEach((g) => { out[g.side].push(g.along[0], g.along[1]); });
+      return out;
+    }
+
+    createAreaBounds(r) {
+      // Quatro faixas sólidas fora do retângulo + bordas do mundo = jogador preso à área
+      const solid = (xTile, yTile, wTile, hTile) => {
+        const z = this.add.zone(xTile * TILE, yTile * TILE, wTile * TILE, hTile * TILE).setOrigin(0, 0);
+        this.physics.add.existing(z, true);
+        this.worldGroup.add(z);
+        return z;
+      };
+      // (as próprias bordas do mundo via setBounds + collider com muros visuais)
+      // Muros nas bordas do retângulo, exceto aberturas:
+      const gaps = this.boundaryGaps(this.currentCity);
+      const wall = (tx, ty) => solid(tx, ty, 1, 1);
+      for (let x = r.x; x < r.x + r.w; x++) {
+        if (!gaps.top.includes(x)) wall(x, r.y);
+        if (!gaps.bottom.includes(x)) wall(x, r.y + r.h - 1);
+      }
+      for (let y = r.y; y < r.y + r.h; y++) {
+        if (!gaps.left.includes(y)) wall(r.x, y);
+        if (!gaps.right.includes(y)) wall(r.x + r.w - 1, y);
+      }
+    }
+
+    createBoundarySigns(city, gaps) {
+      const r = city.mapRect;
+      const MAP = root.SEASON1_MAP;
+      const byId = {};
+      MAP.cities.forEach((c) => { byId[c.id] = c; });
+      const arrow = { top: "⬆", bottom: "⬇", left: "⬅", right: "➡" };
+      this.signs = [];
+      computeGates(city).forEach((g) => {
+        const target = byId[g.neighborId];
+        let tx, ty;
+        if (g.side === "top") { tx = g.along[0]; ty = r.y; }
+        else if (g.side === "bottom") { tx = g.along[0]; ty = r.y + r.h - 1; }
+        else if (g.side === "left") { tx = r.x; ty = g.along[0]; }
+        else { tx = r.x + r.w - 1; ty = g.along[0]; }
+        const s = this.add.image(tx * TILE + 16, ty * TILE + 16, "signpost").setDepth(6);
+        s.setData("label", `${arrow[g.side]} Ponto-limite → ${target ? target.name : "???"}`);
+        s.setData("exit", true);
+        this.signs.push(s);
+      });
+    }
+
+    updateHud() { /* legado: ver refreshHud */ }
+
+    refreshHud() {
+      const GS = root.GameState;
+      const lead = GS.lead();
+      const city = this.currentCity;
+      if (this.interior) {
+        const label = { house: "Casa", market: "Market", center: "Centro de Cura" }[this.interior.kind] || "Interior";
+        this.hudCity.setText(`🏠 ${label} — ${city.name}`);
+        this.hudLead.setText(lead ? `🔸 ${lead.name}  Nv ${lead.level}  ❤ ${Math.ceil(lead.hp)}/${lead.maxHp}` : "🔸 (sem elemental)");
+        this.hudFrag.setText(`◆ ${GS.fragments} fragmentos`);
+        this.hudBookp.setText(`📖 Bookp ${GS.capturedCount()}/40 · 🏅 Selos ${GS.seals.size}/10`);
+        this.hudDir.setText("🚪 porta ao sul para sair");
+        this.setHint("WASD/setas: andar · E: falar/usar · B/📖: Bookp");
+        return;
+      }
+      this.hudCity.setText(`🏡 ${city.name} — ${city.primaryType} · nível ${city.levelBand.min}–${city.levelBand.max}${GS.leader ? " 👑 Líder Elemental" : ""}`);
+      this.hudLead.setText(lead ? `🔸 ${lead.name}  Nv ${lead.level}  ❤ ${Math.ceil(lead.hp)}/${lead.maxHp}` : "🔸 (sem elemental)");
+      this.hudFrag.setText(`◆ ${GS.fragments} fragmentos`);
+      this.hudBookp.setText(`📖 Bookp ${GS.capturedCount()}/40 · 🏅 Selos ${GS.seals.size}/10`);
+      // direção das cidades vizinhas (portões de ponto-limite)
+      const dirs = directionHints(city);
+      this.hudDir.setText(dirs);
+      this.setHint("WASD/setas: andar · E: falar/usar · B/📖: Bookp · cruze os portões ➡ para viajar!");
+    }
+
+    setHint(txt, ms) {
+      this.hint.setText(txt);
+      if (this.hintTimer) this.hintTimer.remove(false);
+      if (ms) this.hintTimer = this.time.delayedCall(ms, () => this.hint.setText(""));
+    }
+
+    // ---------------- movimento + encontros por passo ----------------
+    playerTile() {
+      return {
+        x: Math.floor(this.player.x / TILE),
+        y: Math.floor(this.player.y / TILE),
+      };
+    }
+
+    tileTypeAt(tx, ty) {
+      const city = this.currentCity;
+      for (const wa of city.wildAreas || []) {
+        if (tx >= wa.rect.x && tx < wa.rect.x + wa.rect.w && ty >= wa.rect.y && ty < wa.rect.y + wa.rect.h) {
+          return wa.type;
+        }
+      }
+      return "grass";
+    }
+
+    wildAreaAt(tx, ty) {
+      const city = this.currentCity;
+      return (city.wildAreas || []).find(
+        (wa) => tx >= wa.rect.x && tx < wa.rect.x + wa.rect.w && ty >= wa.rect.y && ty < wa.rect.y + wa.rect.h
+      );
+    }
+
+    rollEncounter(wa) {
+      // escolhe espécie por peso, sempre estágio inicial
+      const pool = wa.spawns || [];
+      if (!pool.length) return null;
+      const total = pool.reduce((s, p) => s + p.weight, 0);
+      let roll = Math.random() * total;
+      let picked = pool[0];
+      for (const p of pool) {
+        roll -= p.weight;
+        if (roll <= 0) { picked = p; break; }
+      }
+      const level = picked.minLevel + Math.floor(Math.random() * (picked.maxLevel - picked.minLevel + 1));
+      return { dexId: picked.dexId, level: Math.min(100, Math.max(1, level)), stage: 1 };
+    }
+
+    tryStepEncounter(tile, tileType) {
+      const GS = root.GameState;
+      if (this.time.now < this.encounterCooldownUntil) return;
+      if (!GS.lead() || GS.lead().hp <= 0) return; // sem elemental saudável, sem encontros
+
+      // repelente ativo?
+      if (GS.repelSteps > 0) {
+        GS.repelSteps -= 1;
+        return;
+      }
+      const chance = ENCOUNTER_CHANCE[tileType];
+      if (!chance) return;
+      if (Math.random() >= chance) return;
+
+      const wa = this.wildAreaAt(tile.x, tile.y);
+      if (!wa) return;
+      const enc = this.rollEncounter(wa);
+      if (!enc) return;
+      this.encounterCooldownUntil = this.time.now + 900;
+      GS.seen.add(enc.dexId);
+      this.scene.start("Battle", {
+        wildDexId: enc.dexId,
+        wildLevel: enc.level,
+        wildStage: 1,
+        from: "world",
+      });
+    }
+
+    // ---------------- diálogo / interação ----------------
+    nearestInteractable() {
+      const px = this.player.x, py = this.player.y;
+      let best = null, bestD = 78;
+      const consider = (obj, kind, payload) => {
+        const d = Math.hypot(obj.x - px, obj.y - py);
+        if (d < bestD) { bestD = d; best = { obj, kind, payload }; }
+      };
+      (this.npcs || []).forEach((n) => consider(n.sprite, "npc", n));
+      (this.signs || []).forEach((s) => consider(s, "sign", { label: s.getData("label"), exit: !!s.getData("exit") }));
+      if (this.facilities) {
+        consider(this.facilities.centerSprite, "enter", { kind: "center", houseIndex: 0 });
+        consider(this.facilities.marketSprite, "enter", { kind: "market", houseIndex: 0 });
+        (this.facilities.houseSprites || []).forEach((hs) =>
+          consider(hs.sprite, "enter", { kind: "house", houseIndex: hs.houseIndex }));
+      }
+      if (this.altar) consider(this.altar.sprite, "altar", this.altar.site);
+      return best;
+    }
+
+    interact() {
+      const hit = this.nearestInteractable();
+      if (!hit) return;
+      if (hit.kind === "npc") {
+        if (hit.payload.special === "heal") this.healAtCenter();
+        else if (hit.payload.special === "market") this.openMarket();
+        else if (hit.payload.special === "guardian") this.talkGuardian(hit.payload);
+        else if (hit.payload.special === "quest") this.talkQuest(hit.payload);
+        else this.showDialog(hit.payload.name, hit.payload.line);
+      }
+      else if (hit.kind === "sign") this.showDialog("Placa do caminho", hit.payload.label + (hit.payload.exit ? "\nCruze o portão para viajar." : "\nTerra ainda inexplorada por enquanto."));
+      else if (hit.kind === "enter") this.enterInterior(hit.payload);
+      else if (hit.kind === "altar") this.talkAltar(hit.payload);
+    }
+
+    showDialog(speaker, line) {
+      if (this.dialogBox) { this.dialogBox.destroy(); this.dialogBox = null; }
+      const W = this.scale.width, H = this.scale.height;
+      const box = this.add.container(0, 0).setScrollFactor(0).setDepth(2000);
+      const bg = this.add.graphics();
+      bg.fillStyle(0x101020, 0.92); bg.fillRoundedRect(16, H - 130, W - 32, 104, 10);
+      bg.lineStyle(2, 0xffd166, 1); bg.strokeRoundedRect(16, H - 130, W - 32, 104, 10);
+      const nameTxt = this.add.text(28, H - 122, speaker, { fontSize: "13px", color: "#ffd166", fontStyle: "bold" });
+      const body = this.add.text(28, H - 100, line, { fontSize: "14px", color: "#fff", wordWrap: { width: W - 56 } });
+      box.add([bg, nameTxt, body]);
+      this.dialogBox = box;
+      this.time.delayedCall(4200, () => { if (box.active) box.destroy(); if (this.dialogBox === box) this.dialogBox = null; });
+    }
+
+    healAtCenter() {
+      const GS = root.GameState;
+      GS.healParty();
+      GS.save();
+      GS.lastCenterCityId = this.currentCity.id;
+      this.refreshHud();
+      this.showDialog("Centro de Cura", "Seus elementais foram curados. Boa jornada pela Era do Conhecimento! ❤");
+    }
+
+    openMarket() {
+      // Tela dedicada do Market (MarketScene); volta para o mesmo ponto/interior
+      this.scene.start("Market", {
+        cityId: this.currentCity.id,
+        playerX: this.player.x,
+        playerY: this.player.y,
+        interior: this.interior || undefined,
+      });
+    }
+
+    openBookp() {
+      root.GameState.lastBattleResult = null;
+      this.scene.start("Bookp", {
+        from: "world",
+        returnTo: "World",
+        playerX: this.player.x,
+        playerY: this.player.y,
+        cityId: this.currentCity.id,
+        interior: this.interior || undefined,
+      });
+    }
+
+    // ---------------- Fase 2: interiores (warps de porta) ----------------
+    buildInterior() {
+      const MAP = root.SEASON1_MAP;
+      const city = MAP.cities.find((c) => c.id === this.interior.cityId) || MAP.cities[0];
+      this.currentCity = city;
+      const kind = this.interior.kind;
+      this.worldGroup = this.physics.add.staticGroup();
+      const key = "interior_" + kind;
+      if (!this.textures.exists(key)) {
+        const g = this.make.graphics({ x: 0, y: 0, add: false });
+        const W = IW * TILE, H = IH * TILE;
+        const floor = kind === "house" ? 0xa97c50 : kind === "center" ? 0xc7d3d8 : 0xd9c9a3;
+        const typeWalls = { Normal: 0x6b4a2b, "Água": 0x2e5f7a, Fogo: 0x8a3b2a, Vento: 0x4a7a6b, Sombra: 0x3d3558, Luz: 0xa8893a, Elemental: 0x5b3a7a };
+        const wall = kind === "center" ? 0x7fa8b8 : kind === "house" ? (typeWalls[city.primaryType] || 0x6b4a2b) : 0x6b4a2b;
+        g.fillStyle(floor, 1); g.fillRect(0, 0, W, H);
+        if (kind === "house") { // tábuas de madeira
+          g.lineStyle(2, 0x8a6238, 0.7);
+          for (let x = 0; x <= W; x += TILE) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.strokePath(); }
+        } else { // azulejo
+          g.lineStyle(2, 0x000000, 0.15);
+          for (let x = 0; x <= W; x += TILE) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.strokePath(); }
+          for (let y = 0; y <= H; y += TILE) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.strokePath(); }
+        }
+        // paredes (perímetro com abertura na porta ao sul)
+        g.fillStyle(wall, 1);
+        g.fillRect(0, 0, W, TILE);
+        g.fillRect(0, 0, TILE, H);
+        g.fillRect(W - TILE, 0, TILE, H);
+        g.fillRect(0, H - TILE, IDOOR.x * TILE, TILE);
+        g.fillRect((IDOOR.x + 1) * TILE, H - TILE, (IW - IDOOR.x - 1) * TILE, TILE);
+        // tapete da porta
+        g.fillStyle(0xa03d2d, 1); g.fillRect(IDOOR.x * TILE, IDOOR.y * TILE, TILE, TILE);
+        // móveis por tipo de interior
+        if (kind === "house") {
+          g.fillStyle(0x7a5a36, 1); g.fillRect(4 * TILE, 4 * TILE, 3 * TILE, TILE); // mesa
+          g.fillStyle(0x9b5de5, 1); g.fillRect(12 * TILE + 10, 2 * TILE + 18, 12, 10); // vaso
+          g.fillStyle(0x2e6b2a, 1); g.fillCircle(12 * TILE + 16, 2 * TILE + 10, 13); // planta
+        } else if (kind === "center") {
+          g.fillStyle(0xffffff, 1);
+          g.fillRect(2 * TILE, 2 * TILE, 2 * TILE, TILE); g.fillRect(11 * TILE, 2 * TILE, 2 * TILE, TILE); // camas
+          g.fillStyle(0xef476f, 1);
+          g.fillRect(2 * TILE, 2 * TILE, 2 * TILE, 6); g.fillRect(11 * TILE, 2 * TILE, 2 * TILE, 6);
+        } else { // market
+          g.fillStyle(0x8a5a2b, 1); g.fillRect(5 * TILE, 3 * TILE, 5 * TILE, TILE); // balcão
+          g.fillStyle(0xffd166, 1);
+          g.fillCircle(6 * TILE + 16, 3 * TILE + 14, 6); g.fillCircle(7 * TILE + 16, 3 * TILE + 14, 6); g.fillCircle(8 * TILE + 16, 3 * TILE + 14, 6);
+          g.fillStyle(0x7a5a36, 1); g.fillRect(TILE, 8 * TILE, TILE, TILE); g.fillRect(13 * TILE, 8 * TILE, TILE, TILE); // caixas
+        }
+        g.generateTexture(key, W, H);
+        g.destroy();
+      }
+      this.add.image(0, 0, key).setOrigin(0, 0).setDepth(1);
+
+      const solid = (tx, ty, w, h) => {
+        const z = this.add.zone(tx * TILE, ty * TILE, w * TILE, h * TILE).setOrigin(0, 0);
+        this.physics.add.existing(z, true);
+        this.worldGroup.add(z);
+      };
+      solid(0, 0, IW, 1); solid(0, 0, 1, IH); solid(IW - 1, 0, 1, IH);
+      solid(0, IH - 1, IDOOR.x, 1); solid(IDOOR.x + 1, IH - 1, IW - IDOOR.x - 1, 1);
+      if (kind === "house") solid(4, 4, 3, 1);
+      else if (kind === "center") { solid(2, 2, 2, 1); solid(11, 2, 2, 1); }
+      else { solid(5, 3, 5, 1); solid(1, 8, 1, 1); solid(13, 8, 1, 1); }
+
+      const mkNpc = (tex, tx, ty, name, special, line) => {
+        const spr = this.add.sprite(tx * TILE + 16, ty * TILE + 16, tex).setDepth(8);
+        this.physics.add.existing(spr, true);
+        this.worldGroup.add(spr);
+        return { sprite: spr, name, special: special || null, line: line || "" };
+      };
+      this.npcs = [];
+      this.signs = [];
+      if (kind === "center") {
+        this.npcs.push(mkNpc("npc_c", 7, 2, "Enfermeira", "heal", ""));
+      } else if (kind === "market") {
+        this.npcs.push(mkNpc("npc_b", 7, 2, "Mercador", "market", ""));
+      } else {
+        const lines = [
+          "Bem-vindo(a) à minha casa! Sirva-se de chá, faz bem depois da estrada.",
+          "Moro aqui desde a Ruptura. Os elementais adoram esta cidade.",
+          "O Centro de Cura é logo ali — cuide bem dos seus elementais!",
+          "Cruze os portões das bordas para conhecer as outras nove cidades!",
+          "A praça é o coração da cidade. O mato alto guarda os elementais mais jovens.",
+        ];
+        const line = lines[(this.interior.houseIndex + city.id) % lines.length];
+        const tex = ["npc_a", "npc_b", "npc_c"][this.interior.houseIndex % 3];
+        this.npcs.push(mkNpc(tex, 8, 4, "Morador", null, line));
+      }
+      this.citySpawn = { x: IDOOR.x * TILE + 16, y: (IDOOR.y - 1) * TILE + 16 };
+    }
+
+    enterInterior(door) {
+      if (this.transitioning || this.interior) return;
+      this.transitioning = true;
+      const returnX = door.tx * TILE + 16;
+      const returnY = (door.ty + 1) * TILE + 16; // um tile ao sul da porta (não re-dispara o warp)
+      this.cameras.main.fadeOut(200, 0, 0, 0);
+      this.time.delayedCall(220, () => this.scene.start("World", {
+        cityId: this.currentCity.id,
+        interior: { kind: door.kind, houseIndex: door.houseIndex || 0, cityId: this.currentCity.id, returnX, returnY },
+        spawnAtCenter: false,
+      }));
+    }
+
+    exitInterior() {
+      if (this.transitioning || !this.interior) return;
+      this.transitioning = true;
+      const it = this.interior;
+      this.cameras.main.fadeOut(200, 0, 0, 0);
+      this.time.delayedCall(220, () => this.scene.start("World", {
+        cityId: it.cityId,
+        interiorReturn: { x: it.returnX, y: it.returnY },
+        spawnAtCenter: false,
+      }));
+    }
+
+    // ---------------- Fase 2: viagem pelos portões de ponto-limite ----------------
+    travelThroughGate(gate) {
+      if (this.transitioning) return;
+      this.transitioning = true;
+      const MAP = root.SEASON1_MAP;
+      const target = MAP.cities.find((c) => c.id === gate.neighborId);
+      if (!target) { this.transitioning = false; return; }
+      // chegada: logo dentro do portão recíproco (o que volta para esta cidade)
+      const back = computeGates(target).find((g) => g.neighborId === this.currentCity.id) || gate;
+      const tr = target.mapRect;
+      let sx, sy;
+      if (back.side === "top") { sx = back.along[0]; sy = tr.y + 1; }
+      else if (back.side === "bottom") { sx = back.along[0]; sy = tr.y + tr.h - 2; }
+      else if (back.side === "left") { sx = tr.x + 1; sy = back.along[0]; }
+      else { sx = tr.x + tr.w - 2; sy = back.along[0]; }
+      this.cameras.main.fadeOut(240, 0, 0, 0);
+      this.time.delayedCall(260, () => this.scene.start("World", {
+        cityId: target.id,
+        spawnTile: { x: sx, y: sy },
+        travelNotice: target.id,
+        spawnAtCenter: false,
+      }));
+    }
+
+    checkGateCrossing(t) {
+      if (this.interior || this.transitioning) return;
+      const r = this.currentCity.mapRect;
+      let side = null, along = null;
+      if (t.x < r.x) { side = "left"; along = t.y; }
+      else if (t.x >= r.x + r.w) { side = "right"; along = t.y; }
+      else if (t.y < r.y) { side = "top"; along = t.x; }
+      else if (t.y >= r.y + r.h) { side = "bottom"; along = t.x; }
+      else return;
+      const gate = (this.gates || []).find((g) => g.side === side && along >= g.along[0] && along <= g.along[1]);
+      if (gate) { this.travelThroughGate(gate); return; }
+      // fora do retângulo sem portão (não deveria acontecer: muros) — volta pra dentro
+      const cx = Math.max(r.x, Math.min(r.x + r.w - 1, t.x));
+      const cy = Math.max(r.y, Math.min(r.y + r.h - 1, t.y));
+      this.player.setPosition(cx * TILE + 16, cy * TILE + 16);
+    }
+
+    // ---------------- Fase 3: Guardião (duelos sequenciais + Selo) ----------------
+    talkGuardian(npc) {
+      const city = this.currentCity;
+      const g = city && city.guardian ? city.guardian : null;
+      if (!g) { this.showDialog(npc.name, npc.line || "..."); return; }
+      const gs = GS();
+      if (gs.seals.has(city.id)) {
+        this.showDialog(`⚔ ${g.name}`, `Você já possui o ${g.seal}. Que sua jornada pela Era do Conhecimento continue!`);
+        return;
+      }
+      if (!gs.lead() || gs.lead().hp <= 0) {
+        this.showDialog(`⚔ ${g.name}`, "Seus elementais estão exaustos. Cure-os no Centro de Cura e volte!");
+        return;
+      }
+      if (this.guardianArmed === city.id) {
+        this.guardianArmed = null;
+        this.startGuardianDuel(city);
+        return;
+      }
+      this.guardianArmed = city.id;
+      this.showDialog(`⚔ ${g.name} — Guardião de ${city.name}`,
+        `Vença meus 3 duelos seguidos (1×1, sem captura nem fuga) e leve o ${g.seal}!\n\nFale comigo de novo para lutar!`);
+      this.time.delayedCall(8000, () => { if (this.guardianArmed === city.id) this.guardianArmed = null; });
+    }
+
+    startGuardianDuel(city) {
+      const queue = buildGuardianQueue(city);
+      if (!queue.length) return;
+      queue.forEach((q) => GS().seen.add(q.dexId));
+      this.scene.start("Battle", {
+        trainer: true,
+        guardianQueue: queue,
+        guardianCityId: city.id,
+        guardianName: city.guardian.name,
+        from: "world",
+      });
+    }
+
+    // ---------------- Fase 3 (roadmap): Primordiais e duelo final ----------------
+    sealsMet(site) {
+      const gs = GS();
+      if (site.reqSeals === "all") return gs.seals.size >= 10;
+      return site.reqSeals.some((id) => gs.seals.has(id));
+    }
+
+    talkAltar(site) {
+      const gs = GS();
+      const already = gs.captured.has(site.dex);
+      if (!this.sealsMet(site)) {
+        this.showDialog(`✨ ${site.place}`, `Uma presença antiga pulsa na pedra... ${site.name} só desperta para quem tem ${site.reqText}.`);
+        this.altarArmed = null;
+        return;
+      }
+      if (!gs.lead() || gs.lead().hp <= 0) {
+        this.showDialog(`✨ ${site.place}`, "Seus elementais estão exaustos. Cure-os no Centro de Cura antes do encontro.");
+        this.altarArmed = null;
+        return;
+      }
+      if (site.dex === 38 && already) {
+        // Primiero capturado → o altar abre o desafio final pelo título
+        if (this.altarArmed === site.dex) {
+          this.altarArmed = null;
+          this.scene.start("Battle", {
+            trainer: true,
+            guardianQueue: [{ dexId: 38, stage: 1, level: 30 }],
+            guardianCityId: this.currentCity.id,
+            guardianName: "Eco Primordial",
+            finalDuel: true,
+            from: "world",
+          });
+          return;
+        }
+        this.altarArmed = site.dex;
+        this.showDialog("👑 Coração Partido",
+          gs.leader
+            ? "O Eco Primordial se aquieta. Você já é o Líder Elemental!\n(Fale de novo para um revanche honrosa.)"
+            : "O Primiero descansa no seu Bookp, mas o ECO dele guarda o título.\nEnfrente o Eco Primordial num duelo final (sem captura) e torne-se o Líder Elemental!\n\nFale com o altar de novo para lutar.");
+        this.time.delayedCall(8000, () => { if (this.altarArmed === site.dex) this.altarArmed = null; });
+        return;
+      }
+      if (already) {
+        this.showDialog(`✨ ${site.place}`, `${site.name} já repousa registrado no seu Bookp. Este encontro acontece uma única vez.`);
+        this.altarArmed = null;
+        return;
+      }
+      if (this.altarArmed === site.dex) {
+        this.altarArmed = null;
+        gs.seen.add(site.dex);
+        this.scene.start("Battle", {
+          wildDexId: site.dex,
+          wildLevel: site.level,
+          wildStage: 1,
+          specialName: site.name,
+          from: "world",
+        });
+        return;
+      }
+      this.altarArmed = site.dex;
+      const sp = root.MONSTER_DATA.SPECIES_BY_ID[site.dex];
+      this.showDialog(`✨ ${site.place}`,
+        `A pedra vibra no ritmo do Primeiro Eco... ${sp ? sp.name : site.name} aguarda!\n${sp ? sp.desc : ""}\n\nFale com o altar de novo para o encontro (capturável, uma única chance)!`);
+      this.time.delayedCall(8000, () => { if (this.altarArmed === site.dex) this.altarArmed = null; });
+    }
+
+    // ---------------- Missões de NPC (campanha) ----------------
+    talkQuest(npc) {
+      const city = this.currentCity;
+      const gs = GS();
+      const q = questTargetFor(city);
+      if (!q) { this.showDialog(npc.name, npc.line || "..."); return; }
+      const sp = root.MONSTER_DATA.SPECIES_BY_ID[q.dexId];
+      const spName = sp ? sp.name : "?";
+      if (gs.questsDone.has(city.id)) {
+        this.showDialog(npc.name, `O ${spName} que você capturou está lindo no Bookp! Obrigado de novo.`);
+        return;
+      }
+      if (gs.captured.has(q.dexId)) {
+        gs.questsDone.add(city.id);
+        gs.questsAccepted.add(city.id);
+        gs.addFragments(q.reward);
+        gs.inventory.pocao = (gs.inventory.pocao || 0) + 1;
+        gs.save();
+        this.showDialog(npc.name, `É o ${spName}! Você conseguiu!\n◆ +${q.reward} fragmentos e uma Poção de Cura. Obrigado!`);
+        this.refreshHud();
+        return;
+      }
+      if (gs.questsAccepted.has(city.id)) {
+        this.showDialog(npc.name, `Ainda procurando o ${spName}? Ele aparece nos ${q.habitat.toLowerCase()} daqui. Pise no mato alto e capture-o!`);
+        return;
+      }
+      gs.questsAccepted.add(city.id);
+      gs.save();
+      this.showDialog(npc.name, `Ei, viajante! Meu sonho é ver um ${spName} registrado no Bookp.\nCapture um nos ${q.habitat.toLowerCase()} daqui e volte para me mostrar!\n◆ Recompensa: ${q.reward} fragmentos + Poção.`);
+    }
+
+    update(time) {
+      if (!this.player || !this.player.active) return;
+      const k = this.keys;
+      let vx = 0, vy = 0;
+      if (k.A.isDown || k.LEFT.isDown) vx = -1;
+      else if (k.D.isDown || k.RIGHT.isDown) vx = 1;
+      if (k.W.isDown || k.UP.isDown) vy = -1;
+      else if (k.S.isDown || k.DOWN.isDown) vy = 1;
+      if (vx || vy) {
+        const len = Math.hypot(vx, vy);
+        const speed = 175;
+        this.player.setVelocity((vx / len) * speed, (vy / len) * speed);
+        this.player.flipX = vx < 0;
+      } else {
+        this.player.setVelocity(0, 0);
+      }
+
+      // interação (E / Enter / Espaço)
+      if (Phaser.Input.Keyboard.JustDown(k.E) || Phaser.Input.Keyboard.JustDown(k.ENTER) || Phaser.Input.Keyboard.JustDown(k.SPACE)) {
+        this.interact();
+      }
+
+      // lembra a posição (retorno de batalha volta ao ponto do encontro)
+      const gs = GS();
+      if (!this.interior && (!gs.worldPos || Math.abs(gs.worldPos.x - this.player.x) > 4 || Math.abs(gs.worldPos.y - this.player.y) > 4)) {
+        gs.worldPos = { x: this.player.x, y: this.player.y };
+        gs.worldCityId = this.currentCity ? this.currentCity.id : null;
+      }
+
+      // eventos por passo (mudança de tile)
+      const t = this.playerTile();
+      const key = t.x + "," + t.y;
+      if (key !== this.lastTileKey) {
+        this.lastTileKey = key;
+        if (this.interior) {
+          if (t.x === IDOOR.x && t.y === IDOOR.y) this.exitInterior();
+          return;
+        }
+        // porta de prédio: entra no interior
+        const door = (this.doors || []).find((d) => d.tx === t.x && d.ty === t.y);
+        if (door) { this.enterInterior(door); return; }
+        // cruzou a borda pelo portão?
+        this.checkGateCrossing(t);
+        if (this.transitioning) return;
+        // encontros: somente em mato alto / floresta / cavernas
+        const tt = this.tileTypeAt(t.x, t.y);
+        if (ENCOUNTER_CHANCE[tt]) this.tryStepEncounter(t, tt);
+      }
+    }
+  }
+
+  // ---------------- helpers de construção ----------------
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function directionHints(city) {
+    const MAP = root.SEASON1_MAP;
+    const byId = {};
+    MAP.cities.forEach((c) => { byId[c.id] = c; });
+    const arrow = { top: "↑ norte", bottom: "↓ sul", left: "← oeste", right: "→ leste" };
+    return computeGates(city)
+      .map((g) => `${arrow[g.side]}: ${byId[g.neighborId] ? byId[g.neighborId].name : "???"}`)
+      .join("  ·  ");
+  }
+
+  // Portões de ponto-limite de uma cidade: um por cidade vizinha (adjacência das
+  // rotas, nos dois sentidos), posicionados ao longo da borda correspondente —
+  // cidades com 2 vizinhos do mesmo lado ganham 2 portões naquele lado.
+  function computeGates(city) {
+    const MAP = root.SEASON1_MAP;
+    if (!MAP || !city) return [];
+    const byId = {};
+    MAP.cities.forEach((c) => { byId[c.id] = c; });
+    const neigh = new Set();
+    (MAP.routes || []).forEach((r) => {
+      if (r.fromId === city.id && r.toId) neigh.add(r.toId);
+      if (r.toId === city.id && r.fromId) neigh.add(r.fromId);
+    });
+    const groups = { top: [], bottom: [], left: [], right: [] };
+    neigh.forEach((nid) => {
+      const n = byId[nid];
+      if (!n) return;
+      const dx = n.cityCenterTile.x - city.cityCenterTile.x;
+      const dy = n.cityCenterTile.y - city.cityCenterTile.y;
+      const side = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "bottom" : "top");
+      groups[side].push({ neighborId: nid, perp: (side === "left" || side === "right") ? dy : dx });
+    });
+    const r = city.mapRect;
+    const gates = [];
+    Object.entries(groups).forEach(([side, list]) => {
+      list.sort((a, b) => a.perp - b.perp);
+      const horizontal = side === "top" || side === "bottom";
+      const start = horizontal ? r.x : r.y;
+      const len = horizontal ? r.w : r.h;
+      list.forEach((g, i) => {
+        const frac = (i + 1) / (list.length + 1);
+        let along = start + Math.max(0, Math.min(len - 2, Math.floor(frac * (len - 1))));
+        gates.push({ neighborId: g.neighborId, side, along: [along, along + 1] });
+      });
+    });
+    return gates;
+  }
+
+  // Fila de duelos do Guardião: 3 confrontos 1×1 (sem captura).
+  // Equipes de design têm 2 elementais; o 3º duelo é o "ace" do Guardião
+  // (último elemental em estágio maior e nível mais alto).
+  function buildGuardianQueue(city) {
+    const g = city && city.guardian ? city.guardian : null;
+    if (!g || !g.teamDex || !g.teamDex.length) return [];
+    const maxBand = (city.levelBand && city.levelBand.max) || 5;
+    const cap = city.id <= 3 ? 2 : 3; // teto de estágio do ace conforme a cidade
+    const first = g.teamDex[0];
+    const second = g.teamDex[1] || g.teamDex[0];
+    const seq = [first, second, second];
+    const stages = [1, 2, cap];
+    const levels = [Math.max(2, maxBand - 2), Math.max(3, maxBand), maxBand + 2];
+    return seq.map((dexId, i) => ({ dexId, stage: stages[i], level: levels[i] }));
+  }
+
+  function createFacilities(scene, city, ctx) {
+    const { TILE } = ctx;
+    const out = {};
+
+    const placeBuilding = (texKey, tileX, tileY, depth) => {
+      const img = scene.add.image(tileX * TILE + 16, tileY * TILE + 16, texKey).setOrigin(0.5, 0.72).setDepth(depth || 6);
+      scene.physics.add.existing(img, true);
+      scene.worldGroup.add(img);
+      return img;
+    };
+
+    // Centro de Cura (prédio grande com cruz) — sprite dedicado
+    const centerTile = city.medicalCenterTile;
+    const centerImg = placeBuilding("center", centerTile.x, centerTile.y, 7);
+    centerImg.setScale(1.5);
+    out.centerSprite = centerImg;
+    out.centerDoor = { x: centerTile.x * TILE + 16, y: centerTile.y * TILE + 16 };
+
+    // Market temática (raça primária da cidade)
+    const marketTile = city.marketTile;
+    const marketImg = placeBuilding("market_stall", marketTile.x, marketTile.y, 7);
+    out.marketSprite = marketImg;
+
+    // Portas (warp p/ interior ao pisar no tile em frente ao prédio)
+    out.doors = [
+      { tx: centerTile.x, ty: centerTile.y + 2, kind: "center", houseIndex: 0 },
+      { tx: marketTile.x, ty: marketTile.y + 2, kind: "market", houseIndex: 0 },
+    ];
+    out.houseSprites = [];
+
+    // Casas temáticas ao redor da praça
+    const houseTex = city.primaryType === "Água" ? "house_blue" : city.primaryType === "Normal" ? "house_red" : "house_wood";
+    const center = city.cityCenterTile;
+    const offsets = [[-4, -3], [4, -3], [-4, 3], [4, 3], [-6, 0], [6, 0]];
+    (city.houseCount ? offsets.slice(0, Math.min(6, city.houseCount)) : []).forEach(([dx, dy], i) => {
+      const img = placeBuilding(houseTex, center.x + dx, center.y + dy);
+      out.houseSprites.push({ sprite: img, houseIndex: i });
+      out.doors.push({ tx: center.x + dx, ty: center.y + dy + 2, kind: "house", houseIndex: i });
+    });
+
+    // Árvores decorativas ao redor da praça
+    if (scene.textures.exists("tree")) {
+      [[-5, -5], [5, -5], [-5, 5], [5, 5]].forEach(([dx, dy]) => {
+        const img = scene.add.image((center.x + dx) * TILE + 16, (center.y + dy) * TILE + 16, "tree").setDepth(6);
+        scene.physics.add.existing(img, true);
+        scene.worldGroup.add(img);
+      });
+    }
+
+    void out;
+    return out;
+  }
+
+  function createNpcs(scene, city) {
+    const npcs = [];
+    const people = [
+      { name: "Moradora", tex: "npc_a", special: "quest", line: `Bem-vindo(a) a ${city.name}! O mato alto guarda elementais — pise nele com cuidado.` },
+      { name: "Estudioso", tex: "npc_b", line: "Estudo o Bookp há anos. Capture, registre e evolua: nos níveis 16 e 32 os elementais mudam!" },
+      { name: "Caçadora", tex: "npc_c", line: "Na natureza só surgem os mais jovens, estágio inicial. As evoluções vêm do seu cuidado. Boa sorte!" },
+    ];
+    const c = city.cityCenterTile;
+    const spots = [[-2, 2], [2, -2], [0, 4]];
+    people.forEach((p, i) => {
+      const [dx, dy] = spots[i];
+      const spr = scene.add.sprite((c.x + dx) * TILE + 16, (c.y + dy) * TILE + 16, p.tex).setDepth(8);
+      scene.physics.add.existing(spr, true);
+      scene.worldGroup.add(spr);
+      npcs.push({ sprite: spr, name: p.name, special: p.special || null, line: p.line });
+    });
+    // Guardião da cidade (canto noroeste da praça): duelos sequenciais por um Selo
+    if (city.guardian) {
+      const spr = scene.add.sprite((c.x - 3) * TILE + 16, (c.y - 3) * TILE + 16, "npc_b").setDepth(8);
+      scene.physics.add.existing(spr, true);
+      scene.worldGroup.add(spr);
+      npcs.push({ sprite: spr, name: city.guardian.name, special: "guardian", line: "" });
+    }
+    return npcs;
+  }
+
+  root.WorldScene = WorldScene;
+  root.__worldHelpers = { computeGates, buildGuardianQueue, questTargetFor, SPECIAL_SITES }; // testável via Node (sem Phaser)
+})();

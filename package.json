@@ -1,0 +1,24 @@
+{
+  "name": "kplevel",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/devil-gatsu/kplevel.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/devil-gatsu/kplevel/issues"
+  },
+  "homepage": "https://github.com/devil-gatsu/kplevel#readme",
+  "dependencies": {
+    "phaser": "^3.80.1",
+    "pngjs": "^7.0.0"
+  }
+}

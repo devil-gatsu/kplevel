@@ -1,0 +1,1300 @@
+{
+  "season": 1,
+  "seasonName": "Era do Conhecimento",
+  "world": "LukeLevel",
+  "planet": "Lúria",
+  "event": "Ruptura do Primeiro Eco",
+  "creator": "Dr. Horg Trent",
+  "racesDistribution": {
+    "Normal": 8,
+    "Água": 7,
+    "Fogo": 7,
+    "Vento": 7,
+    "Sombra": 4,
+    "Luz": 4,
+    "Elemental": 3
+  },
+  "total": 40,
+  "evolutionRule": "Cada elemental das raças comuns tem 3 estágios: Inicial, Intermediária e Final. Os três Elementais são únicos e não evoluem.",
+  "notes": [
+    "Protótipos atuais do jogo foram absorvidos pela Temporada 1: Dracorim/Drakhar (Vento), Kitsura (Fogo, estágio 2), Cerberon (Sombra, estágio final), Sirenel (Água, estágio 2) e Auris (Fogo, estágio final). O antigo Pedraviva foi reinterpretado como Ternetura, um dos três Elementais únicos."
+  ],
+  "elementals": [
+    {
+      "id": 1,
+      "stage1": "Bambim",
+      "race": "Normal",
+      "concept": "Filhote de cervo campestre",
+      "habitat": "Campos e bordas de floresta",
+      "rarity": "Comum",
+      "archetype": "Equilibrado",
+      "temperament": "Dócil e curioso",
+      "evolutionLine": [
+        "Bambim",
+        "Cervito",
+        "Cervalor"
+      ],
+      "stage1Trait": "Os chifrinhos em broto florescem na primavera quando ele encontra agua limpa.",
+      "unique": false,
+      "evolves": true,
+      "stageAssets": {
+        "1": "assets/el001_bambim_1.png",
+        "2": "assets/el001_bambim_2.png",
+        "3": "assets/el001_bambim_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el001_bambim_1.png",
+        "2": "assets_raw/el001_bambim_2.png",
+        "3": "assets_raw/el001_bambim_3.png"
+      },
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 2,
+      "stage1": "Tufim",
+      "race": "Normal",
+      "concept": "Ouriço minúsculo de espinhos macios",
+      "habitat": "Jardins e matas baixas",
+      "rarity": "Comum",
+      "archetype": "Defensivo",
+      "temperament": "Tímido, mas teimoso",
+      "evolutionLine": [
+        "Tufim",
+        "Tufardo",
+        "Ericeiro"
+      ],
+      "stage1Trait": "Quando se assusta, seus espinhos acumulam eletricidade estatica inofensiva.",
+      "unique": false,
+      "evolves": true,
+      "stageAssets": {
+        "1": "assets/el002_tufim_1.png",
+        "2": "assets/el002_tufim_2.png",
+        "3": "assets/el002_tufim_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el002_tufim_1.png",
+        "2": "assets_raw/el002_tufim_2.png",
+        "3": "assets_raw/el002_tufim_3.png"
+      },
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 3,
+      "stage1": "Lanefim",
+      "race": "Normal",
+      "concept": "Cordeirinho de lã que reage ao clima",
+      "habitat": "Fazendas e pastagens",
+      "rarity": "Comum",
+      "archetype": "Suporte",
+      "temperament": "Acolhedor e sonolento",
+      "evolutionLine": [
+        "Lanefim",
+        "Lanuda",
+        "Alvagora"
+      ],
+      "stage1Trait": "Sua lã muda de textura antes das mudancas de tempo.",
+      "unique": false,
+      "evolves": true,
+      "stageAssets": {
+        "1": "assets/el003_lanefim_1.png",
+        "2": "assets/el003_lanefim_2.png",
+        "3": "assets/el003_lanefim_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el003_lanefim_1.png",
+        "2": "assets_raw/el003_lanefim_2.png",
+        "3": "assets_raw/el003_lanefim_3.png"
+      },
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 4,
+      "stage1": "Pipim",
+      "race": "Normal",
+      "concept": "Pardalzinho cidadão",
+      "habitat": "Telhados e praças",
+      "rarity": "Comum",
+      "archetype": "Veloz",
+      "temperament": "Barulhento e sociável",
+      "evolutionLine": [
+        "Pipim",
+        "Pipante",
+        "Piporim"
+      ],
+      "stage1Trait": "Aprende cantos de outros elementais com facilidade.",
+      "unique": false,
+      "evolves": true,
+      "stageAssets": {
+        "1": "assets/el004_pipim_1.png",
+        "2": "assets/el004_pipim_2.png",
+        "3": "assets/el004_pipim_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el004_pipim_1.png",
+        "2": "assets_raw/el004_pipim_2.png",
+        "3": "assets_raw/el004_pipim_3.png"
+      },
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": 5,
+      "stage1": "Bolotim",
+      "race": "Normal",
+      "concept": "Esquilo colecionador",
+      "habitat": "Bosques e parques",
+      "rarity": "Comum",
+      "archetype": "Veloz",
+      "temperament": "Ansioso e esperto",
+      "evolutionLine": [
+        "Bolotim",
+        "Bolotano",
+        "Nozalor"
+      ],
+      "stage1Trait": "Esconde fragmentos elementais como se fossem nozes valiosas.",
+      "unique": false,
+      "evolves": true,
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ],
+      "stageAssets": {
+        "1": "assets/el005_bolotim_1.png",
+        "2": "assets/el005_bolotim_2.png",
+        "3": "assets/el005_bolotim_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el005_bolotim_1.png",
+        "2": "assets_raw/el005_bolotim_2.png",
+        "3": "assets_raw/el005_bolotim_3.png"
+      }
+    },
+    {
+      "id": 6,
+      "stage1": "Pernim",
+      "race": "Normal",
+      "concept": "Coelho de orelhas que ouvem ondas elementais",
+      "habitat": "Campos abertos",
+      "rarity": "Comum",
+      "archetype": "Ágil",
+      "temperament": "Alerta e brincalhão",
+      "evolutionLine": [
+        "Pernim",
+        "Pernalvo",
+        "Saltavor"
+      ],
+      "stage1Trait": "As orelhas tremem segundos antes de uma onda de ressonância passar.",
+      "unique": false,
+      "evolves": true,
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ],
+      "stageAssets": {
+        "1": "assets/el006_pernim_1.png",
+        "2": "assets/el006_pernim_2.png",
+        "3": "assets/el006_pernim_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el006_pernim_1.png",
+        "2": "assets_raw/el006_pernim_2.png",
+        "3": "assets_raw/el006_pernim_3.png"
+      }
+    },
+    {
+      "id": 7,
+      "stage1": "Tatulim",
+      "race": "Normal",
+      "concept": "Tatuizinho que se enrola como pedra",
+      "habitat": "Terra seca e caminhos",
+      "rarity": "Comum",
+      "archetype": "Tanque",
+      "temperament": "Calmo e reservado",
+      "evolutionLine": [
+        "Tatulim",
+        "Tatuvivo",
+        "Rolante"
+      ],
+      "stage1Trait": "Sua carapaça guarda o calor da energia elemental do solo.",
+      "unique": false,
+      "evolves": true,
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ],
+      "stageAssets": {
+        "1": "assets/el007_tatulim_1.png",
+        "2": "assets/el007_tatulim_2.png",
+        "3": "assets/el007_tatulim_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el007_tatulim_1.png",
+        "2": "assets_raw/el007_tatulim_2.png",
+        "3": "assets_raw/el007_tatulim_3.png"
+      }
+    },
+    {
+      "id": 8,
+      "stage1": "Ronronim",
+      "race": "Normal",
+      "concept": "Gatinho doméstico hipersensível",
+      "habitat": "Casas e Centros de Cura",
+      "rarity": "Comum",
+      "archetype": "Versátil",
+      "temperament": "Independente e afetuoso",
+      "evolutionLine": [
+        "Ronronim",
+        "Ronronado",
+        "Gatuno"
+      ],
+      "stage1Trait": "Ronrona em frequências que acalmam elementais agitados.",
+      "unique": false,
+      "evolves": true,
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ],
+      "stageAssets": {
+        "1": "assets/el008_ronronim_1.png",
+        "2": "assets/el008_ronronim_2.png",
+        "3": "assets/el008_ronronim_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el008_ronronim_1.png",
+        "2": "assets_raw/el008_ronronim_2.png",
+        "3": "assets_raw/el008_ronronim_3.png"
+      }
+    },
+    {
+      "id": 9,
+      "stage1": "Peixim",
+      "race": "Água",
+      "concept": "Peixinho de riacho com escamas brilhantes",
+      "habitat": "Riachos e lagoas",
+      "rarity": "Comum",
+      "archetype": "Veloz",
+      "temperament": "Curioso e arisco",
+      "evolutionLine": [
+        "Peixim",
+        "Peixano",
+        "Peixalor"
+      ],
+      "stage1Trait": "Brilha quando a agua esta pura; escurece quando esta poluida.",
+      "unique": false,
+      "evolves": true,
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ],
+      "stageAssets": {
+        "1": "assets/el009_peixim_1.png",
+        "2": "assets/el009_peixim_2.png",
+        "3": "assets/el009_peixim_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el009_peixim_1.png",
+        "2": "assets_raw/el009_peixim_2.png",
+        "3": "assets_raw/el009_peixim_3.png"
+      }
+    },
+    {
+      "id": 10,
+      "stage1": "Girim",
+      "race": "Água",
+      "concept": "Girino que nada contra a corrente certa",
+      "habitat": "Brejos e águas calmas",
+      "rarity": "Comum",
+      "archetype": "Adaptável",
+      "temperament": "Persistente",
+      "evolutionLine": [
+        "Girim",
+        "Girinau",
+        "Batracor"
+      ],
+      "stage1Trait": "Sua cauda muda de cor conforme a temperatura da agua.",
+      "unique": false,
+      "evolves": true,
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ],
+      "stageAssets": {
+        "1": "assets/el010_girim_1.png",
+        "2": "assets/el010_girim_2.png",
+        "3": "assets/el010_girim_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el010_girim_1.png",
+        "2": "assets_raw/el010_girim_2.png",
+        "3": "assets_raw/el010_girim_3.png"
+      }
+    },
+    {
+      "id": 11,
+      "stage1": "Lagostim",
+      "race": "Água",
+      "concept": "Lagostim de água doce territorial",
+      "habitat": "Fundos de riacho",
+      "rarity": "Incomum",
+      "archetype": "Defensivo",
+      "temperament": "Territorial e direto",
+      "evolutionLine": [
+        "Lagostim",
+        "Lagostão",
+        "Lagorei"
+      ],
+      "stage1Trait": "Marca seu territorio com pequenas bolhas elementais.",
+      "unique": false,
+      "evolves": true,
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ],
+      "stageAssets": {
+        "1": "assets/el011_lagostim_1.png",
+        "2": "assets/el011_lagostim_2.png",
+        "3": "assets/el011_lagostim_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el011_lagostim_1.png",
+        "2": "assets_raw/el011_lagostim_2.png",
+        "3": "assets_raw/el011_lagostim_3.png"
+      }
+    },
+    {
+      "id": 12,
+      "stage1": "Testudim",
+      "race": "Água",
+      "concept": "Tartaruguinha paciente",
+      "habitat": "Lagos e margens",
+      "rarity": "Comum",
+      "archetype": "Tanque",
+      "temperament": "Paciente e gentil",
+      "evolutionLine": [
+        "Testudim",
+        "Testugo",
+        "Quelonir"
+      ],
+      "stage1Trait": "O casco guarda anéis que registram as marés da sua regiao.",
+      "unique": false,
+      "evolves": true,
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ],
+      "stageAssets": {
+        "1": "assets/el012_testudim_1.png",
+        "2": "assets/el012_testudim_2.png",
+        "3": "assets/el012_testudim_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el012_testudim_1.png",
+        "2": "assets_raw/el012_testudim_2.png",
+        "3": "assets_raw/el012_testudim_3.png"
+      }
+    },
+    {
+      "id": 13,
+      "stage1": "Lontrin",
+      "race": "Água",
+      "concept": "Lontrinha brincalhona e veloz",
+      "habitat": "Rios e corredeiras",
+      "rarity": "Incomum",
+      "archetype": "Ágil",
+      "temperament": "Brincalhona e ousada",
+      "evolutionLine": [
+        "Lontrin",
+        "Lontrando",
+        "Lutrimax"
+      ],
+      "stage1Trait": "Transforma qualquer pedra em brinquedo e esconderijo.",
+      "unique": false,
+      "evolves": true,
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ],
+      "stageAssets": {
+        "1": "assets/el013_lontrin_1.png",
+        "2": "assets/el013_lontrin_2.png",
+        "3": "assets/el013_lontrin_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el013_lontrin_1.png",
+        "2": "assets_raw/el013_lontrin_2.png",
+        "3": "assets_raw/el013_lontrin_3.png"
+      }
+    },
+    {
+      "id": 14,
+      "stage1": "Marim",
+      "race": "Água",
+      "concept": "Cavalo-marinho de crina ondulante",
+      "habitat": "Águas costeiras do lago",
+      "rarity": "Incomum",
+      "archetype": "Suporte",
+      "temperament": "Calmo e elegante",
+      "evolutionLine": [
+        "Marim",
+        "Marante",
+        "Hipocampo"
+      ],
+      "stage1Trait": "A crina ondula no ritmo das correntes invisiveis.",
+      "unique": false,
+      "evolves": true,
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ],
+      "stageAssets": {
+        "1": "assets/el014_marim_1.png",
+        "2": "assets/el014_marim_2.png",
+        "3": "assets/el014_marim_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el014_marim_1.png",
+        "2": "assets_raw/el014_marim_2.png",
+        "3": "assets_raw/el014_marim_3.png"
+      }
+    },
+    {
+      "id": 15,
+      "stage1": "Sirenim",
+      "race": "Água",
+      "concept": "Peixinho cantor de voz hipnótica",
+      "habitat": "Margem oeste do lago",
+      "rarity": "Raro",
+      "archetype": "Atacante especial",
+      "temperament": "Encantador e misterioso",
+      "evolutionLine": [
+        "Sirenim",
+        "Sirenel",
+        "Marédiva"
+      ],
+      "stage1Trait": "Seu canto acalma a superficie da agua e atrai cardumes.",
+      "unique": false,
+      "evolves": true,
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ],
+      "stageAssets": {
+        "1": "assets/el015_sirenim_1.png",
+        "2": "assets/el015_sirenim_2.png",
+        "3": "assets/el015_sirenim_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el015_sirenim_1.png",
+        "2": "assets_raw/el015_sirenim_2.png",
+        "3": "assets_raw/el015_sirenim_3.png"
+      }
+    },
+    {
+      "id": 16,
+      "stage1": "Fagulim",
+      "race": "Fogo",
+      "concept": "Espíritozinho de faísca com bracinhos",
+      "habitat": "Restos de fogueira e forjas antigas",
+      "rarity": "Incomum",
+      "archetype": "Explosivo",
+      "temperament": "Impulsivo e engraçado",
+      "evolutionLine": [
+        "Fagulim",
+        "Fagulante",
+        "Bramante"
+      ],
+      "stage1Trait": "Acende e apaga como uma lamparina viva conforme seu humor.",
+      "unique": false,
+      "evolves": true,
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ],
+      "stageAssets": {
+        "1": "assets/el016_fagulim_1.png",
+        "2": "assets/el016_fagulim_2.png",
+        "3": "assets/el016_fagulim_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el016_fagulim_1.png",
+        "2": "assets_raw/el016_fagulim_2.png",
+        "3": "assets_raw/el016_fagulim_3.png"
+      }
+    },
+    {
+      "id": 17,
+      "stage1": "Lagartim",
+      "race": "Fogo",
+      "concept": "Lagartixa de pedra quente",
+      "habitat": "Rochas ao sol e telhados quentes",
+      "rarity": "Comum",
+      "archetype": "Veloz",
+      "temperament": "Ágil e observadora",
+      "evolutionLine": [
+        "Lagartim",
+        "Lagartix",
+        "Salamor"
+      ],
+      "stage1Trait": "O rabo solto vira uma pequena faisca que volta ao corpo minutos depois.",
+      "unique": false,
+      "evolves": true,
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ],
+      "stageAssets": {
+        "1": "assets/el017_lagartim_1.png",
+        "2": "assets/el017_lagartim_2.png",
+        "3": "assets/el017_lagartim_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el017_lagartim_1.png",
+        "2": "assets_raw/el017_lagartim_2.png",
+        "3": "assets_raw/el017_lagartim_3.png"
+      }
+    },
+    {
+      "id": 18,
+      "stage1": "Faísque",
+      "race": "Fogo",
+      "concept": "Raposa de cauda-faísca",
+      "habitat": "Clareiras secas e colinas",
+      "rarity": "Raro",
+      "archetype": "Atacante veloz",
+      "temperament": "Astuta e protetora",
+      "evolutionLine": [
+        "Faísque",
+        "Kitsura",
+        "Kitsunor"
+      ],
+      "stage1Trait": "A cauda solta faiscas que desenham caminhos seguros na escuridão.",
+      "unique": false,
+      "evolves": true,
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ],
+      "stageAssets": {
+        "1": "assets/el018_faisque_1.png",
+        "2": "assets/el018_faisque_2.png",
+        "3": "assets/el018_faisque_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el018_faisque_1.png",
+        "2": "assets_raw/el018_faisque_2.png",
+        "3": "assets_raw/el018_faisque_3.png"
+      }
+    },
+    {
+      "id": 19,
+      "stage1": "Faiscote",
+      "race": "Fogo",
+      "concept": "Filhotinho de fênix",
+      "habitat": "Bosque do sudoeste",
+      "rarity": "Muito raro",
+      "archetype": "Atacante especial",
+      "temperament": "Orgulhoso e renascente",
+      "evolutionLine": [
+        "Faiscote",
+        "Brasante",
+        "Auris"
+      ],
+      "stage1Trait": "Mesmo filhote, já renasce de pequenas chamas ao dormir.",
+      "unique": false,
+      "evolves": true,
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ],
+      "stageAssets": {
+        "1": "assets/el019_faiscote_1.png",
+        "2": "assets/el019_faiscote_2.png",
+        "3": "assets/el019_faiscote_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el019_faiscote_1.png",
+        "2": "assets_raw/el019_faiscote_2.png",
+        "3": "assets_raw/el019_faiscote_3.png"
+      }
+    },
+    {
+      "id": 20,
+      "stage1": "Brascar",
+      "race": "Fogo",
+      "concept": "Besouro-forja de carapaça brilhante",
+      "habitat": "Terrenos vulcânicos e forjas abandonadas",
+      "rarity": "Incomum",
+      "archetype": "Tanque atacante",
+      "temperament": "Trabalhador e tranquilo",
+      "evolutionLine": [
+        "Brascar",
+        "Brascarão",
+        "Forjarix"
+      ],
+      "stage1Trait": "Sua carapaça esquenta ate virar uma mini-forja portátil.",
+      "unique": false,
+      "evolves": true,
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ],
+      "stageAssets": {
+        "1": "assets/el020_brascar_1.png",
+        "2": "assets/el020_brascar_2.png",
+        "3": "assets/el020_brascar_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el020_brascar_1.png",
+        "2": "assets_raw/el020_brascar_2.png",
+        "3": "assets_raw/el020_brascar_3.png"
+      }
+    },
+    {
+      "id": 21,
+      "stage1": "Cabrim",
+      "race": "Fogo",
+      "concept": "Cabrito dos penhascos quentes",
+      "habitat": "Penhascos e montanhas secas",
+      "rarity": "Incomum",
+      "archetype": "Equilibrado",
+      "temperament": "Teimoso e corajoso",
+      "evolutionLine": [
+        "Cabrim",
+        "Cabresto",
+        "Ignícornio"
+      ],
+      "stage1Trait": "Cascos riscam faiscas ao escalar rochas vulcânicas.",
+      "unique": false,
+      "evolves": true,
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ],
+      "stageAssets": {
+        "1": "assets/el021_cabrim_1.png",
+        "2": "assets/el021_cabrim_2.png",
+        "3": "assets/el021_cabrim_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el021_cabrim_1.png",
+        "2": "assets_raw/el021_cabrim_2.png",
+        "3": "assets_raw/el021_cabrim_3.png"
+      }
+    },
+    {
+      "id": 22,
+      "stage1": "Sibilim",
+      "race": "Fogo",
+      "concept": "Serpentinha de brasa",
+      "habitat": "Fendas quentes e caldeiras",
+      "rarity": "Incomum",
+      "archetype": "Atacante",
+      "temperament": "Silenciosa e venenosa de calor",
+      "evolutionLine": [
+        "Sibilim",
+        "Sibilante",
+        "Lumbrasa"
+      ],
+      "stage1Trait": "Seu silvo só aparece quando o chão esta prestes a trincar.",
+      "unique": false,
+      "evolves": true,
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ],
+      "stageAssets": {
+        "1": "assets/el022_sibilim_1.png",
+        "2": "assets/el022_sibilim_2.png",
+        "3": "assets/el022_sibilim_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el022_sibilim_1.png",
+        "2": "assets_raw/el022_sibilim_2.png",
+        "3": "assets_raw/el022_sibilim_3.png"
+      }
+    },
+    {
+      "id": 23,
+      "stage1": "Penim",
+      "race": "Vento",
+      "concept": "Passarinho de penugem leve demais",
+      "habitat": "Copas de árvores e campos altos",
+      "rarity": "Comum",
+      "archetype": "Veloz",
+      "temperament": "Leve e alegre",
+      "evolutionLine": [
+        "Penim",
+        "Penante",
+        "Alborada"
+      ],
+      "stage1Trait": "É tão leve que ventos fracos o carregam enquanto dorme.",
+      "unique": false,
+      "evolves": true,
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ],
+      "stageAssets": {
+        "1": "assets/el023_penim_1.png",
+        "2": "assets/el023_penim_2.png",
+        "3": "assets/el023_penim_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el023_penim_1.png",
+        "2": "assets_raw/el023_penim_2.png",
+        "3": "assets_raw/el023_penim_3.png"
+      }
+    },
+    {
+      "id": 24,
+      "stage1": "Zumbim",
+      "race": "Vento",
+      "concept": "Beija-flor minúsculo e elétrico",
+      "habitat": "Jardins floridos e encostas",
+      "rarity": "Incomum",
+      "archetype": "Muito veloz",
+      "temperament": "Elétrico e territorial",
+      "evolutionLine": [
+        "Zumbim",
+        "Zumbante",
+        "Vendavalim"
+      ],
+      "stage1Trait": "Suas asas criam pequenas rajadas que bagunçam folhas e mapas.",
+      "unique": false,
+      "evolves": true,
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ],
+      "stageAssets": {
+        "1": "assets/el024_zumbim_1.png",
+        "2": "assets/el024_zumbim_2.png",
+        "3": "assets/el024_zumbim_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el024_zumbim_1.png",
+        "2": "assets_raw/el024_zumbim_2.png",
+        "3": "assets_raw/el024_zumbim_3.png"
+      }
+    },
+    {
+      "id": 25,
+      "stage1": "Morceguim",
+      "race": "Vento",
+      "concept": "Morceguinho de voo silencioso",
+      "habitat": "Cavernas e telhados ao entardecer",
+      "rarity": "Incomum",
+      "archetype": "Veloz evasivo",
+      "temperament": "Curioso e noturno",
+      "evolutionLine": [
+        "Morceguim",
+        "Morcegante",
+        "Vespelino"
+      ],
+      "stage1Trait": "Enxerga correntes de ar como linhas brilhantes no escuro.",
+      "unique": false,
+      "evolves": true,
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ],
+      "stageAssets": {
+        "1": "assets/el025_morceguim_1.png",
+        "2": "assets/el025_morceguim_2.png",
+        "3": "assets/el025_morceguim_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el025_morceguim_1.png",
+        "2": "assets_raw/el025_morceguim_2.png",
+        "3": "assets_raw/el025_morceguim_3.png"
+      }
+    },
+    {
+      "id": 26,
+      "stage1": "Dracorim",
+      "race": "Vento",
+      "concept": "Bebê dragão alado",
+      "habitat": "Planaltos e picos ventosos",
+      "rarity": "Inicial do jogador",
+      "archetype": "Equilibrado atacante",
+      "temperament": "Corajoso e dorminhoco",
+      "evolutionLine": [
+        "Dracorim",
+        "Drakhar",
+        "Draconis"
+      ],
+      "stage1Trait": "As asinhas batem fora de ritmo quando ele esta animado.",
+      "unique": false,
+      "evolves": true,
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ],
+      "stageAssets": {
+        "1": "assets/el026_dracorim_1.png",
+        "2": "assets/el026_dracorim_2.png",
+        "3": "assets/el026_dracorim_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el026_dracorim_1.png",
+        "2": "assets_raw/el026_dracorim_2.png",
+        "3": "assets_raw/el026_dracorim_3.png"
+      }
+    },
+    {
+      "id": 27,
+      "stage1": "Libelim",
+      "race": "Vento",
+      "concept": "Libélula que risca a superfície das águas",
+      "habitat": "Lagos e brejos abertos",
+      "rarity": "Comum",
+      "archetype": "Ágil",
+      "temperament": "Precisa e distraída",
+      "evolutionLine": [
+        "Libelim",
+        "Libelina",
+        "Vélea"
+      ],
+      "stage1Trait": "Desenha círculos perfeitos sobre a agua antes de atacar.",
+      "unique": false,
+      "evolves": true,
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ],
+      "stageAssets": {
+        "1": "assets/el027_libelim_1.png",
+        "2": "assets/el027_libelim_2.png",
+        "3": "assets/el027_libelim_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el027_libelim_1.png",
+        "2": "assets_raw/el027_libelim_2.png",
+        "3": "assets_raw/el027_libelim_3.png"
+      }
+    },
+    {
+      "id": 28,
+      "stage1": "Corujim",
+      "race": "Vento",
+      "concept": "Corujinha de olhar preciso",
+      "habitat": "Bosques altos",
+      "rarity": "Incomum",
+      "archetype": "Preciso",
+      "temperament": "Sábia e observadora",
+      "evolutionLine": [
+        "Corujim",
+        "Corujante",
+        "Olho do Céu"
+      ],
+      "stage1Trait": "Os olhos brilham quando percebe uma mentira ou uma tempestade.",
+      "unique": false,
+      "evolves": true,
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ],
+      "stageAssets": {
+        "1": "assets/el028_corujim_1.png",
+        "2": "assets/el028_corujim_2.png",
+        "3": "assets/el028_corujim_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el028_corujim_1.png",
+        "2": "assets_raw/el028_corujim_2.png",
+        "3": "assets_raw/el028_corujim_3.png"
+      }
+    },
+    {
+      "id": 29,
+      "stage1": "Ventrim",
+      "race": "Vento",
+      "concept": "Potrinho alado",
+      "habitat": "Planícies altas e colinas",
+      "rarity": "Incomum",
+      "archetype": "Veloz equilibrado",
+      "temperament": "Livre e brincalhão",
+      "evolutionLine": [
+        "Ventrim",
+        "Ventrando",
+        "Alipeto"
+      ],
+      "stage1Trait": "Corre tão rápido que pequenas nuvens nascem em seus cascos.",
+      "unique": false,
+      "evolves": true,
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ],
+      "stageAssets": {
+        "1": "assets/el029_ventrim_1.png",
+        "2": "assets/el029_ventrim_2.png",
+        "3": "assets/el029_ventrim_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el029_ventrim_1.png",
+        "2": "assets_raw/el029_ventrim_2.png",
+        "3": "assets_raw/el029_ventrim_3.png"
+      }
+    },
+    {
+      "id": 30,
+      "stage1": "Umbrim",
+      "race": "Sombra",
+      "concept": "Filhote felino de pelagem crepuscular",
+      "habitat": "Bosque do Crepúsculo",
+      "rarity": "Raro",
+      "archetype": "Furtivo",
+      "temperament": "Silencioso e desconfiado",
+      "evolutionLine": [
+        "Umbrim",
+        "Umbrano",
+        "Felisombra"
+      ],
+      "stage1Trait": "Sua sombra se move um segundo antes do corpo.",
+      "unique": false,
+      "evolves": true,
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ],
+      "stageAssets": {
+        "1": "assets/el030_umbrim_1.png",
+        "2": "assets/el030_umbrim_2.png",
+        "3": "assets/el030_umbrim_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el030_umbrim_1.png",
+        "2": "assets_raw/el030_umbrim_2.png",
+        "3": "assets_raw/el030_umbrim_3.png"
+      }
+    },
+    {
+      "id": 31,
+      "stage1": "Araneim",
+      "race": "Sombra",
+      "concept": "Aranhinha de fio escuro e brilhante",
+      "habitat": "Cavernas e ruínas",
+      "rarity": "Raro",
+      "archetype": "Controle",
+      "temperament": "Paciente e observadora",
+      "evolutionLine": [
+        "Araneim",
+        "Araneante",
+        "Tecelã do Abismo"
+      ],
+      "stage1Trait": "Teia fios que capturam não insetos, mas pequenos ecos sonoros.",
+      "unique": false,
+      "evolves": true,
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ],
+      "stageAssets": {
+        "1": "assets/el031_araneim_1.png",
+        "2": "assets/el031_araneim_2.png",
+        "3": "assets/el031_araneim_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el031_araneim_1.png",
+        "2": "assets_raw/el031_araneim_2.png",
+        "3": "assets_raw/el031_araneim_3.png"
+      }
+    },
+    {
+      "id": 32,
+      "stage1": "Espectrim",
+      "race": "Sombra",
+      "concept": "Espíritozinho animal translúcido",
+      "habitat": "Locais antigos e cemitérios de pedra",
+      "rarity": "Muito raro",
+      "archetype": "Evasivo",
+      "temperament": "Melancólico e gentil",
+      "evolutionLine": [
+        "Espectrim",
+        "Espectrano",
+        "Véu Eterno"
+      ],
+      "stage1Trait": "Atravessa frestas, mas prefere se esconder atras dos amigos.",
+      "unique": false,
+      "evolves": true,
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ],
+      "stageAssets": {
+        "1": "assets/el032_espectrim_1.png",
+        "2": "assets/el032_espectrim_2.png",
+        "3": "assets/el032_espectrim_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el032_espectrim_1.png",
+        "2": "assets_raw/el032_espectrim_2.png",
+        "3": "assets_raw/el032_espectrim_3.png"
+      }
+    },
+    {
+      "id": 33,
+      "stage1": "Cerverim",
+      "race": "Sombra",
+      "concept": "Filhote com três focinhos miúdos",
+      "habitat": "Clareira centro-noroeste",
+      "rarity": "Muito raro",
+      "archetype": "Tanque atacante",
+      "temperament": "Protetor e barulhento",
+      "evolutionLine": [
+        "Cerverim",
+        "Cerberino",
+        "Cerberon"
+      ],
+      "stage1Trait": "Cada focinho late em um tom diferente: alerta, medo e fome.",
+      "unique": false,
+      "evolves": true,
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ],
+      "stageAssets": {
+        "1": "assets/el033_cerverim_1.png",
+        "2": "assets/el033_cerverim_2.png",
+        "3": "assets/el033_cerverim_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el033_cerverim_1.png",
+        "2": "assets_raw/el033_cerverim_2.png",
+        "3": "assets_raw/el033_cerverim_3.png"
+      }
+    },
+    {
+      "id": 34,
+      "stage1": "Unicornim",
+      "race": "Luz",
+      "concept": "Potrinho unicórnio de chifre luminoso",
+      "habitat": "Vale da Aurora",
+      "rarity": "Raro",
+      "archetype": "Suporte",
+      "temperament": "Sereno e puro",
+      "evolutionLine": [
+        "Unicornim",
+        "Unicante",
+        "Alabastro"
+      ],
+      "stage1Trait": "O chifre acende quando alguém próximo está ferido.",
+      "unique": false,
+      "evolves": true,
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ],
+      "stageAssets": {
+        "1": "assets/el034_unicornim_1.png",
+        "2": "assets/el034_unicornim_2.png",
+        "3": "assets/el034_unicornim_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el034_unicornim_1.png",
+        "2": "assets_raw/el034_unicornim_2.png",
+        "3": "assets_raw/el034_unicornim_3.png"
+      }
+    },
+    {
+      "id": 35,
+      "stage1": "Solim",
+      "race": "Luz",
+      "concept": "Passarinho solar de canto quente",
+      "habitat": "Colinas ao leste",
+      "rarity": "Raro",
+      "archetype": "Veloz suporte",
+      "temperament": "Alegre e acolhedor",
+      "evolutionLine": [
+        "Solim",
+        "Solante",
+        "Aurorante"
+      ],
+      "stage1Trait": "Seu canto anuncia o nascer do sol minutos antes do céu clarear.",
+      "unique": false,
+      "evolves": true,
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ],
+      "stageAssets": {
+        "1": "assets/el035_solim_1.png",
+        "2": "assets/el035_solim_2.png",
+        "3": "assets/el035_solim_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el035_solim_1.png",
+        "2": "assets_raw/el035_solim_2.png",
+        "3": "assets_raw/el035_solim_3.png"
+      }
+    },
+    {
+      "id": 36,
+      "stage1": "Lampirim",
+      "race": "Luz",
+      "concept": "Mariposinha luminosa",
+      "habitat": "Pradarias floridas ao amanhecer",
+      "rarity": "Incomum",
+      "archetype": "Suporte evasivo",
+      "temperament": "Frágil e encantadora",
+      "evolutionLine": [
+        "Lampirim",
+        "Lampirante",
+        "Lumiposa"
+      ],
+      "stage1Trait": "As asas soltam poeira dourada que acalma outros elementais.",
+      "unique": false,
+      "evolves": true,
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ],
+      "stageAssets": {
+        "1": "assets/el036_lampirim_1.png",
+        "2": "assets/el036_lampirim_2.png",
+        "3": "assets/el036_lampirim_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el036_lampirim_1.png",
+        "2": "assets_raw/el036_lampirim_2.png",
+        "3": "assets_raw/el036_lampirim_3.png"
+      }
+    },
+    {
+      "id": 37,
+      "stage1": "Cisnelim",
+      "race": "Luz",
+      "concept": "Cisne bebê de penas aurorais",
+      "habitat": "Lagos serenos do leste",
+      "rarity": "Raro",
+      "archetype": "Equilibrado elegante",
+      "temperament": "Calmo e orgulhoso",
+      "evolutionLine": [
+        "Cisnelim",
+        "Cisnante",
+        "Auríscio"
+      ],
+      "stage1Trait": "As penas refletem o céu do amanhecer mesmo em dias nublados.",
+      "unique": false,
+      "evolves": true,
+      "stagesGenerated": [
+        1,
+        2,
+        3
+      ],
+      "stageAssets": {
+        "1": "assets/el037_cisnelim_1.png",
+        "2": "assets/el037_cisnelim_2.png",
+        "3": "assets/el037_cisnelim_3.png"
+      },
+      "stageAssetsRaw": {
+        "1": "assets_raw/el037_cisnelim_1.png",
+        "2": "assets_raw/el037_cisnelim_2.png",
+        "3": "assets_raw/el037_cisnelim_3.png"
+      }
+    },
+    {
+      "id": 38,
+      "stage1": "Primiero",
+      "race": "Elemental",
+      "concept": "Serpente primordial de energia pulsante do Primeiro Eco",
+      "habitat": "O Coração Partido",
+      "rarity": "Primordial",
+      "archetype": "Lendário equilibrado",
+      "temperament": "Antiga, mesmo em forma singular",
+      "evolutionLine": [
+        "Primiero"
+      ],
+      "stage1Trait": "Seu corpo pulsa no ritmo exato da Ruptura original; não há registros de estágios anteriores ou posteriores.",
+      "unique": true,
+      "evolves": false,
+      "asset": "assets/elemental_primiero.png",
+      "assetRaw": "assets_raw/elemental_primiero.png"
+    },
+    {
+      "id": 39,
+      "stage1": "Ternetura",
+      "race": "Elemental",
+      "concept": "Golem fofo de pedra viva, musgo e flores",
+      "habitat": "Campo de pedras do sudeste",
+      "rarity": "Primordial",
+      "archetype": "Tanque gentil",
+      "temperament": "Lento, fiel e acolhedor",
+      "evolutionLine": [
+        "Ternetura"
+      ],
+      "stage1Trait": "Dorme como pedra, mas ronca baixinho; flores nascem no musgo quando ela está feliz.",
+      "unique": true,
+      "evolves": false,
+      "asset": "assets/elemental_ternetura.png",
+      "assetRaw": "assets_raw/elemental_ternetura.png"
+    },
+    {
+      "id": 40,
+      "stage1": "Gliffu",
+      "race": "Elemental",
+      "concept": "Serpente de nuvem-tempestade com glifos luminosos",
+      "habitat": "Picos de tempestade",
+      "rarity": "Primordial",
+      "archetype": "Atacante veloz",
+      "temperament": "Imprevisível e majestosa",
+      "evolutionLine": [
+        "Gliffu"
+      ],
+      "stage1Trait": "Glifos brilhantes mudam com o clima; um trovãozinho acompanha seus espirros.",
+      "unique": true,
+      "evolves": false,
+      "asset": "assets/elemental_gliffu.png",
+      "assetRaw": "assets_raw/elemental_gliffu.png"
+    }
+  ],
+  "elementalRule": "Primiero, Ternetura e Gliffu são únicos: não possuem evolução nem estágios alternativos."
+}
