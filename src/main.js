@@ -8,6 +8,7 @@
       const D = root.MONSTER_DATA;
       this.load.spritesheet("player", "assets/player.svg", { frameWidth: 32, frameHeight: 48 });
       this.load.image("tree", "assets/tree.png");
+      this.load.image("gba_ground", "assets/gba_ground.svg");
       this.load.image("rock", "assets/rock.png");
       this.load.image("center", "assets/center.png");
       // 40 elementais × estágios (37 linhagens ×3 + 3 únicos)
