@@ -73,10 +73,49 @@
       const D = root.MONSTER_DATA;
       const sp = D.resolveSpecies(this.enemyMon.dexId);
       root.GameState.seen.add(this.enemyMon.dexId);
-      this.cameras.main.setBackgroundColor("#20304a");
+      this.cameras.main.setBackgroundColor("#9bc9c2");
 
-      // sombras/movimento
-      this.add.text(16, 12, this.isTrainerBattle ? "⚔ Duelo de Guardião!" : "Elemental selvagem!", { fontSize: "16px", color: "#fff", fontStyle: "bold" });
+      // Arena em camadas: céu, morros distantes, campo e plataformas de combate.
+      const arena = this.add.graphics().setDepth(0);
+      arena.fillGradientStyle(0x83b9d0, 0xa9d5d0, 0xe6d7a5, 0xc8d59a, 1);
+      arena.fillRect(0, 0, 1000, 540);
+      arena.fillStyle(0xf4dfa0, 0.8); arena.fillCircle(820, 92, 42);
+      arena.fillStyle(0x8eaa91, 1);
+      arena.fillTriangle(0, 265, 160, 145, 330, 265);
+      arena.fillTriangle(220, 270, 470, 125, 730, 270);
+      arena.fillTriangle(630, 270, 835, 165, 1040, 270);
+      arena.fillStyle(0x729875, 1); arena.fillRect(0, 245, 1000, 295);
+      arena.fillStyle(0x5c8a63, 1); arena.fillRect(0, 310, 1000, 230);
+      arena.fillStyle(0x47734f, 1);
+      for (let i = 0; i < 34; i++) {
+        const x = (i * 83) % 1000, y = 325 + ((i * 47) % 190);
+        arena.fillRect(x, y, 9, 3); arena.fillRect(x + 4, y - 3, 3, 3);
+      }
+      // Plataformas com sombra e borda clara.
+      arena.fillStyle(0x385e49, 0.28); arena.fillEllipse(590, 230, 270, 64);
+      arena.fillStyle(0xb4c58d, 1); arena.fillEllipse(590, 215, 250, 58);
+      arena.lineStyle(4, 0x66865c, 1); arena.strokeEllipse(590, 215, 250, 58);
+      arena.fillStyle(0x385e49, 0.28); arena.fillEllipse(205, 385, 300, 66);
+      arena.fillStyle(0xb4c58d, 1); arena.fillEllipse(205, 370, 278, 60);
+      arena.lineStyle(4, 0x66865c, 1); arena.strokeEllipse(205, 370, 278, 60);
+
+      // Molduras dos painéis de estado e da caixa de diálogo.
+      const panels = this.add.graphics().setDepth(1);
+      const panel = (x, y, w, h) => {
+        panels.fillStyle(0x203c3a, 0.94); panels.fillRoundedRect(x, y, w, h, 8);
+        panels.lineStyle(3, 0x52745e, 1); panels.strokeRoundedRect(x, y, w, h, 8);
+        panels.lineStyle(1, 0xe4c47e, 1); panels.strokeRoundedRect(x + 5, y + 5, w - 10, h - 10, 5);
+      };
+      panel(345, 42, 300, 86);
+      panel(25, 318, 260, 72);
+      panel(490, 318, 300, 82);
+      panel(8, 407, 784, 120);
+
+      // Identificação do encontro.
+      this.add.text(18, 12, this.isTrainerBattle ? "DUELO DE TREINADORES" : "ENCONTRO SELVAGEM", {
+        fontFamily: "monospace", fontSize: "15px", color: "#203c3a", fontStyle: "bold",
+        stroke: "#f7f0d9", strokeThickness: 3,
+      }).setDepth(3);
       this.add.text(16, 34, this.enemyMon.name + "  Nv " + this.enemyMon.level + "  ·  " + sp.type, { fontSize: "14px", color: "#cfd8ff" });
 
       const enemyTex = this.enemyMon.textureKey;
@@ -138,9 +177,10 @@
     buildButtons() {
       const mk = (x, y, w, h, label, cb, parent) => {
         const g = this.add.graphics();
-        g.fillStyle(0x2b2b44, 1); g.fillRoundedRect(x, y, w, h, 8);
-        g.lineStyle(2, 0xffd166, 0.9); g.strokeRoundedRect(x, y, w, h, 8);
-        const t = this.add.text(x + w / 2, y + h / 2, label, { fontSize: "14px", color: "#fff", fontStyle: "bold" }).setOrigin(0.5);
+        g.fillStyle(0x31554b, 1); g.fillRoundedRect(x, y, w, h, 6);
+        g.lineStyle(3, 0x203c3a, 1); g.strokeRoundedRect(x, y, w, h, 6);
+        g.lineStyle(1, 0xe4c47e, 1); g.strokeRoundedRect(x + 3, y + 3, w - 6, h - 6, 4);
+        const t = this.add.text(x + w / 2, y + h / 2, label, { fontFamily: "monospace", fontSize: "13px", color: "#fff3d6", fontStyle: "bold" }).setOrigin(0.5);
         const zone = this.add.zone(x + w / 2, y + h / 2, w, h).setInteractive({ useHandCursor: true });
         zone.on("pointerup", () => { if (!this.busy && !this.battleOver) cb(); });
         const c = this.add.container(0, 0, [g, t, zone]);
