@@ -4,7 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node scripts/serve.js",
+    "check:syntax": "node --check scripts/serve.js && node --check src/input.js && node --check src/season_species.js && node --check src/season_map.js && node --check src/data.js && node --check src/textures.js && node --check src/TitleScene.js && node --check src/WorldScene.js && node --check src/BattleScene.js && node --check src/BookpScene.js && node --check src/MarketScene.js && node --check src/main.js",
+    "test": "npm run check:syntax"
   },
   "repository": {
     "type": "git",
