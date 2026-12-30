@@ -1,126 +1,79 @@
-# Roadmap e Decisões Pendentes — LukeLevel
+# Roadmap de Desenvolvimento — KpLevel / Mundos de Mitos
 
-> O que já está definido, o que falta implementar e o que ainda precisamos
-> **decidir** antes de cada etapa.
+> Documento de desenvolvimento. A implementação está avançada, mas o jogo ainda não passou por uma rodada integral de testes no navegador. Não confundir “presente no código” com “validado em gameplay”.
 
-## 1. Já está pronto / definido ✅
+## 1. Base do projeto
 
-| Frente | Estado |
-|---|---|
-| Lore de Lúria → Ruptura → LukeLevel | `docs/lore.md` |
-| 40 elementais + linhas de evolução | `docs/elementals-season1.json` |
-| Sprites 64×64 (111 estágios + 3 únicos) | `assets/el*.png`, `assets/elemental_*.png` |
-| Folhas de contato por raça | `contact_sheets/` |
-| Objetivos de campanha e mapa de 10 cidades | `docs/objectives.md`, `docs/map-season1.json` |
-| Protótipo jogável | Título, mundo pequeno explorável, 1 Centro de Cura, batalha por turnos, captura com Orbe, XP/nível, Bookp com 7 espécies antigas |
+- Phaser 3 vendorizado no repositório, sem CDN.
+- Servidor local sem pacotes extras e launcher Windows.
+- 40 espécies da Temporada 1, linhas de evolução e sprites carregados por dados.
+- Mundo dividido em cidades/áreas com transições por portões.
+- Combate por turnos, captura, fuga, XP, evolução, equipe e reserva.
+- Bookp, Market, inventário, itens, Centros de Cura, interiores, NPCs, missões, Guardiões e Selos implementados em diferentes níveis.
+- Save automático via localStorage.
 
-## 2. O que falta implementar (sem decisão nova, é trabalho) 🔨
+## 2. Melhorias já feitas nesta rodada
 
-1. **Mapa grande** (256×192) substituindo o mapa atual 40×30.
-2. **Migração de dados:** trocar as 7 espécies/tipos do protótipo
-   (Dragão/Rocha/Voador/Sombrio) pelas 40 da Temporada 1 e suas 7 raças.
-3. **Carregar os 114 sprites** novos no `Boot` e usá-los no mundo/Bookp/batalha.
-4. **Edifícios interagíveis:** casas, Centros de Cura (10) e Markets (10) com
-   sprites próprios e pontos de interação.
-5. **NPCs** nas cidades (moradores, vendedores, Guardiões).
-6. **Market funcional:** moeda (fragmentos), inventário e itens.
-7. **Sistema de evolução** (instância com estágio 1/2/3).
-8. **Guardiões e Selos** das 10 cidades.
-9. **Salvamento** no navegador (localStorage).
-10. **Encontros primordiais** (Primiero, Ternetura, Gliffu) como batalhas especiais.
+- Corrigidas as áreas de encontro que estavam parcial ou totalmente fora dos limites de suas cidades, tornando-as alcançáveis no desenho de cada área.
+- Controles touch ligados ao movimento, ação e Bookp; criação dos controles evita duplicação entre reentradas na cena.
+- Guardiões passam a usar três espécies distintas, buscando a terceira entre os spawns locais quando não está definida no JSON.
+- Inventário fora de batalha para usar Poção, Elixir Total e Repelente.
+- Compra de Repelente não ativa seu efeito; uso em batalha é bloqueado.
+- Orbe Aprimorada restrita aos Markets de Brasa Viva, Vale da Aurora e Pedrânia.
+- Novo jogo pede confirmação antes de apagar o save.
+- README atualizado com inicialização e controles.
+- Auditoria de implementação registrada em `docs/implementation-audit.md`.
 
-## 3. O que ainda precisamos DEFINIR antes de implementar ⚠️
+## 3. Trabalho de implementação ainda pendente
 
-> **Atualização:** as decisões de mapa/encontros foram definidas pelo responsável
-> e as demais recomendações abaixo foram adotadas como padrão oficial.
+### Campanha e mundo
+- Criar acesso jogável às zonas especiais reais do mapa (Coração Partido e Picos da Tempestade); hoje os encontros estão ligados a altares em cidades-tema.
+- Conferir a ligação entre o mapa de rotas definido no JSON e o caminho de progressão desejado, incluindo rota até Pedrânia e todas as cidades.
+- Revisar posicionamento de edifícios, portas, NPCs, placas, altares e áreas de spawn para evitar bloqueios/overlap no layout.
+- Garantir que visita a cidade, missão, Guardião, Selo e recompensa tenham feedback visual claro.
+- Verificar se todas as cidades têm NPCs e prédios com conteúdo próprio, em vez de diálogos genéricos reutilizados.
 
-### 3.1 Decisões de escopo do mapa — DECIDIDAS ✅
+### Sistemas e regras
+- Consolidar as regras de equipe, reserva e duplicatas; o Bookp deve permitir administrar indivíduos e não só espécies.
+- Rever lógica de captura e registrar bônus por espécie nova sem premiar capturas repetidas indevidamente.
+- Revisar progressão de XP, evolução, atributos, aprendizado de golpes e balanceamento das sete raças.
+- Garantir que itens funcionem de forma coerente em combate e exploração, incluindo cura/revivência de membros não principais.
+- Revisar missão por cidade, condições de conclusão, recompensas e persistência.
+- Verificar sequência de Guardiões, substituição de elemental desmaiado, prêmio de Selo e revanche.
+- Implementar o desafio final de forma consistente com a localização e os requisitos definidos na lore/mapa.
 
-| Decisão | Definição fechada |
-|---|---|
-| Formato do mundo | Mapa grande e explorável (256×192), dividido em áreas de cidade/rota. A viagem para outra cidade acontece nos **pontos-limite** sinalizados (placas/portões) nas bordas entre áreas, com transição ao cruzar. |
-| Prédios das cidades | Edifícios **temáticos e acessíveis** em cada cidade. Alguns são **só para entrar/explorar**; outros têm interação (moradores/NPCs, **Market** e **Centro de Cura/hospital**). |
-| Encontros com elementais | **Somente** em áreas de **mato alto, floresta e cavernas** (disparados por passo nesses tiles). Caminhos, praças, água e interiores não geram encontros. |
+### Interface e apresentação
+- Melhorar HUD, feedback de interação, menus de itens, Bookp e Market para desktop e celular.
+- Garantir que textos e menus não sejam cortados na resolução FIT, em especial telas de Bookp/Market e diálogos longos.
+- Harmonizar arte de cidade, edifícios, interiores, NPCs e criaturas; revisar escala e colisões dos sprites.
+- Melhorar tutorial inicial para ensinar movimento, interação, encontro, captura, cura, Market e Bookp.
 
-### 3.2 Modelo de dados do elemental (bloqueia batalha/Bookp/save)
+### Persistência
+- Validar formato de save e restaurar com segurança saves incompletos/corrompidos.
+- Salvar e recuperar posição, cidade/área, equipe/reserva, HP/XP/estágios, Bookp, fragmentos, itens, visitas, missões, Selos e progresso final.
+- Confirmar que Novo Jogo limpa todos os dados relevantes sem afetar preferências fora do save.
 
-- **Instância capturada:** hoje só tem `speciesKey`. Precisamos:
-  `{dexId, stage (1|2|3), level, xp, hp, moves}` — o estágio muda sprite, status e golpes.
-- **Stats:** fórmula por arquétipo (Tanque/Veloz/Atacante/Suporte...) × estágio,
-  em vez de tabelar 111 criaturas na mão.
-- **Golpes:** criar um conjunto por raça (4–6 golpes) e regra de aprendizado:
-  estágio 1 = 2 golpes, estágio 2 = +1, final = +1.
-- **Tabela de tipos 7×7:** Normal, Água, Fogo, Vento, Sombra, Luz, Elemental —
-  super eficaz, pouco eficaz e imunidades (se houver), além do bônus de mesmo tipo.
+## 4. Etapas antes da fase de testes
 
-### 3.3 Evolução
+1. Concluir os itens de implementação acima e reconciliar os documentos de design com o código.
+2. Fazer uma revisão estática final de todas as cenas e dados.
+3. Preparar roteiro de aceitação com caminhos reproduzíveis e critérios objetivos.
+4. Congelar uma versão candidata e iniciar a rodada de testes no navegador.
+5. Corrigir bugs encontrados, repetir testes de regressão e só então declarar a versão pronta.
 
-| Decisão | Recomendação (MVP simples) |
-|---|---|
-| Quando evolui? | Estágio 2 no **nível 16**, estágio final no **nível 32** |
-| Gasta algo? | Não — só nível (vínculo/bioma ficam para fase posterior) |
-| Evolui em batalha? | Sim, logo após ganhar XP (como já fazemos com nível) |
+## 5. Fase de testes — ainda não iniciada
 
-### 3.4 Equipe, captura e reserva
+A rodada de testes fica deliberadamente para depois da conclusão do desenvolvimento, conforme decisão do responsável pelo projeto.
 
-| Decisão | Recomendação |
-|---|---|
-| Tamanho da equipe | **Máx. 6** em batalha |
-| Capturou o 7º? | Vai para a **Reserva** (lista simples dentro do Bookp, trocável com o principal) |
-| Duplicatas de espécie | Permitidas (cada captura é um indivíduo) |
-| Primordiais podem ser capturados? | Sim, com taxa baixa — fazem parte do Bookp 40 |
+Quando começar, cobrir pelo menos:
+- início/continuação/Novo Jogo e save/load;
+- exploração, colisão, portões e chegada a todas as cidades;
+- encontros corretos por área, chance, repelente e encontros únicos;
+- batalha selvagem e de Guardião, golpes, eficácia, troca, derrota e fuga;
+- captura, duplicatas, equipe de seis e Reserva;
+- XP, níveis 16/32, evolução e sprites;
+- Bookp, inventário, Market, itens e Centros de Cura;
+- missões, Selos, Primordiais e desafio final;
+- teclado, touch, desktop, celular, textos, escala e console do navegador.
 
-### 3.5 Batalhas de Guardião
-
-- **Formato:** time de 3 do Guardião em duelos sequenciais 1×1 (reaproveita o
-  sistema atual); o jogador troca de monstro quando o atual desmaia.
-- **Sem captura** contra Guardiões/NPCs; sem fugir de Guardião.
-- **Recompensa:** Selo da cidade + fragmentos + (opcional) um item.
-- **Primordiais:** batalha única especial (sem fuga; captura liberada ao enfraquecer).
-
-### 3.6 Economia e itens
-
-- **Moeda:** fragmentos elementais (ganho por vitória: ~nível × 20; bônus 100 por espécie nova).
-- **Preços-base:** Orbe Mítica 300 · Poção 150 · Elixir Total 500 · Repelente 200 ·
-  Orbe Aprimorada 900 (só cidades avançadas).
-- **Market vende e compra?** MVP: **só comprar**. Venda de itens fica para depois.
-- **Estoque por cidade:** igual em todas, exceto Orbe Aprimorada (só Brasa Viva,
-  Vale da Aurora e Pedrânia).
-
-### 3.7 Salvamento
-
-- **O quê:** equipe/reserva, Bookp (vistos/capturados), posição, cidade atual,
-  selos, visitas, fragmentos e inventário.
-- **Quando:** salvar automaticamente ao curar, capturar, evoluir, conseguir selo
-  e trocar de cidade. Botão "Novo jogo" na tela de título (com confirmação).
-
-### 3.8 Arte que ainda falta gerar
-
-- Casas (2–3 variantes), Market/banca, prédio do Guardião (opcional),
-  placas de cidade, NPCs (morador, vendedor, guardiões) e tiles novos
-  (mato alto com espigas, chão de floresta com folhas, calçamento de praça).
-
-## 4. Ordem sugerida de implementação
-
-1. **Fase 1A — Fundação:** migrar dados para a Temporada 1 (espécies/tipos/moves),
-   instância com estágio, Bookp 40, carregar sprites novos.
-2. **Fase 1B — Mapa grande:** 256×192 em áreas de cidade/rota, viagem pelos
-   pontos-limite, 10 cidades com prédios temáticos acessíveis, Centros de Cura
-   múltiplos e Markets com inventário/fragmentos.
-3. **Fase 1C — Encontros:** spawn por passo apenas em mato alto, floresta e
-   cavernas, usando `docs/map-season1.json`.
-4. **Fase 2 — Campanha:** Guardiões/Selos, NPCs/missões, save.
-5. **Fase 3 — Evoluções e finais:** evolução 16/32, primordiais e expansão dos
-   prédios temáticos exploráveis.
-
-## 5. Decisões fechadas
-
-1. **Mapa grande explorável**, dividido em áreas; viagem entre cidades nos
-   **pontos-limite** sinalizados nas bordas do mapa/áreas.
-2. **Prédios temáticos acessíveis**: alguns só para entrar/explorar, outros com
-   interação (NPCs, Market e Centro de Cura/hospital).
-3. **Encontros somente em mato alto, floresta e cavernas.**
-4. **Equipe máx. 6 + Reserva** no Bookp.
-5. **Evolução por nível:** estágio 2 no 16, final no 32.
-6. **Guardião:** 3 duelos sequenciais, sem captura.
-7. **Market:** no MVP só compra; preços da tabela da seção 3.6.
+**Critério de pronto:** todos os itens do roteiro executados no navegador, sem bloqueadores, com resultados registrados e regressão aprovada.
