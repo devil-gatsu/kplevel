@@ -171,8 +171,9 @@
       this.encounterCooldownUntil = 0;
       this.lastTileKey = "";
       this.stepAccum = 0;
-      this.keys = this.input.keyboard.addKeys("W,A,S,D,UP,DOWN,LEFT,RIGHT,E,ENTER,SPACE,B");
+      this.keys = this.input.keyboard.addKeys("W,A,S,D,UP,DOWN,LEFT,RIGHT,E,ENTER,SPACE,B,I,ESC");
       this.input.keyboard.on("keydown-B", () => this.openBookp());
+      this.input.keyboard.on("keydown-ESC", () => this.closeInventory());
       if (typeof window.setupInput === "function") window.setupInput();
       if (typeof window.setTouchControlsVisible === "function") window.setTouchControlsVisible(true);
       this.touchActionWasDown = false;
@@ -583,6 +584,79 @@
       });
     }
 
+    // ---------------- Inventário fora de batalha ----------------
+    openInventory() {
+      if (this.inventoryOverlay) { this.closeInventory(); return; }
+      const GS = root.GameState;
+      const W = this.scale.width, H = this.scale.height;
+      const box = this.add.container(0, 0).setScrollFactor(0).setDepth(2500);
+      const bg = this.add.graphics();
+      bg.fillStyle(0x101020, 0.96); bg.fillRoundedRect(W / 2 - 250, H / 2 - 150, 500, 300, 14);
+      bg.lineStyle(2, 0xffd166, 1); bg.strokeRoundedRect(W / 2 - 250, H / 2 - 150, 500, 300, 14);
+      box.add(bg);
+      box.add(this.add.text(W / 2, H / 2 - 125, "🎒 Inventário — use no elemental principal", {
+        fontSize: "18px", color: "#ffd166", fontStyle: "bold",
+      }).setOrigin(0.5));
+      const items = [
+        { key: "pocao", name: "Poção de Cura", desc: "Recupera até 50 HP" },
+        { key: "elixir", name: "Elixir Total", desc: "Revive e restaura todo o HP" },
+        { key: "repelente", name: "Repelente", desc: "Evita encontros por 100 passos" },
+      ];
+      items.forEach((item, i) => {
+        const y = H / 2 - 75 + i * 58;
+        const row = this.add.graphics();
+        row.fillStyle(0x2b2b44, 1); row.fillRoundedRect(W / 2 - 220, y, 440, 46, 8);
+        row.lineStyle(1, 0xffd166, 0.65); row.strokeRoundedRect(W / 2 - 220, y, 440, 46, 8);
+        const count = GS.inventory[item.key] || 0;
+        const label = this.add.text(W / 2 - 200, y + 7, `${item.name}  ×${count}\n${item.desc}`, {
+          fontSize: "13px", color: count ? "#fff" : "#777", lineSpacing: 1,
+        });
+        const use = this.add.text(W / 2 + 190, y + 23, count ? "USAR" : "VAZIO", {
+          fontSize: "13px", color: count ? "#8fd3ff" : "#777", fontStyle: "bold",
+        }).setOrigin(1, 0.5);
+        const zone = this.add.zone(W / 2, y + 23, 440, 46).setInteractive({ useHandCursor: true });
+        zone.on("pointerup", () => this.useInventoryItem(item.key));
+        box.add([row, label, use, zone]);
+      });
+      const close = this.add.text(W / 2, H / 2 + 125, "Fechar (I / Esc)", {
+        fontSize: "13px", color: "#9aa3c7",
+      }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+      close.on("pointerup", () => this.closeInventory());
+      box.add(close);
+      this.inventoryOverlay = box;
+      this.setHint("Inventário aberto — clique em um item para usar.", 3000);
+    }
+
+    closeInventory() {
+      if (!this.inventoryOverlay) return;
+      this.inventoryOverlay.destroy();
+      this.inventoryOverlay = null;
+    }
+
+    useInventoryItem(itemKey) {
+      const GS = root.GameState;
+      if (!(GS.inventory[itemKey] > 0)) { this.setHint("Você não possui esse item.", 1800); return; }
+      const mon = GS.lead();
+      if (!mon) { this.setHint("Você não tem elemental na equipe.", 1800); return; }
+      if (itemKey === "pocao") {
+        if (mon.hp <= 0) { this.setHint("Poção não revive. Use Elixir Total.", 2200); return; }
+        if (mon.hp >= mon.maxHp) { this.setHint("O elemental principal já está com HP cheio.", 2200); return; }
+        mon.hp = Math.min(mon.maxHp, mon.hp + 50);
+      } else if (itemKey === "elixir") {
+        mon.hp = mon.maxHp;
+      } else if (itemKey === "repelente") {
+        GS.repelSteps = (GS.repelSteps || 0) + 100;
+      }
+      GS.inventory[itemKey] -= 1;
+      GS.save();
+      this.refreshHud();
+      this.closeInventory();
+      this.showDialog("Inventário", itemKey === "repelente"
+        ? "Repelente ativado por 100 passos."
+        : `${mon.name} recebeu o item. HP: ${Math.ceil(mon.hp)}/${mon.maxHp}.`);
+      this.openInventory();
+    }
+
     // ---------------- Fase 2: interiores (warps de porta) ----------------
     buildInterior() {
       const MAP = root.SEASON1_MAP;
@@ -900,7 +974,9 @@
       // interação (E / Enter / Espaço)
       const touchAction = !!(touchInput && touchInput.action);
       const touchBookp = !!(touchInput && touchInput.bookp);
-      if (Phaser.Input.Keyboard.JustDown(k.E) || Phaser.Input.Keyboard.JustDown(k.ENTER) || Phaser.Input.Keyboard.JustDown(k.SPACE) || (touchAction && !this.touchActionWasDown)) {
+      if (Phaser.Input.Keyboard.JustDown(k.I)) this.openInventory();
+      if (this.inventoryOverlay) { this.player.setVelocity(0, 0); }
+      if (!this.inventoryOverlay && (Phaser.Input.Keyboard.JustDown(k.E) || Phaser.Input.Keyboard.JustDown(k.ENTER) || Phaser.Input.Keyboard.JustDown(k.SPACE) || (touchAction && !this.touchActionWasDown))) {
         this.interact();
       }
       if (touchBookp && !this.touchBookpWasDown) this.openBookp();
