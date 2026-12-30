@@ -1292,6 +1292,7 @@
           .setOrigin(0.5, 0.82).setDepth(5 + p.y / 1000);
         if (useGbaTree) {
           img.setCrop(0, 80, 32, 32);
+          img.setTint(0x78b96a);
           img.setDisplaySize(i % 5 === 0 ? 68 : 64, i % 5 === 0 ? 68 : 64);
         } else {
           img.setScale(i % 5 === 0 ? 1.12 : 1);
