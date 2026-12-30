@@ -427,7 +427,7 @@
       }
       for (let y = cityRect.y + 1; y < cityRect.y + cityRect.h - 1; y += 2) {
         if (!gaps.left.some(v => Math.abs(v - y) < 2)) border.fillRect(cityRect.x * TILE + 2, y * TILE + 5, 5, 22);
-        if (!gaps.right.some(v => Math.abs(v - y) < 2) border.fillRect((cityRect.x + cityRect.w - 1) * TILE + 25, y * TILE + 5, 5, 22);
+        if (!gaps.right.some(v => Math.abs(v - y) < 2)) border.fillRect((cityRect.x + cityRect.w - 1) * TILE + 25, y * TILE + 5, 5, 22);
       }
 
       // ---------- caminhos além dos portões (ponto-limite) ----------
