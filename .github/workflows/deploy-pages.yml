@@ -26,10 +26,11 @@ jobs:
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       - name: Prepare static game files
-        run: |
-          touch .nojekyll
+        run: touch .nojekyll
 
       - name: Upload game
         uses: actions/upload-pages-artifact@v3
