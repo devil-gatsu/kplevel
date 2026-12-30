@@ -253,33 +253,18 @@
         ctx.imageSmoothingEnabled = false;
         const rand = mulberry32(1000 + city.id);
 
-        // Gramado em mosaico orgânico: variação de cor, tufos e pequenas flores.
-        ctx.fillStyle = "#4b9144";
-        ctx.fillRect(0, 0, cw, ch);
-        for (let y = 0; y < ch; y += 32) {
-          for (let x = 0; x < cw; x += 32) {
-            const shade = rand();
-            ctx.fillStyle = shade > 0.76 ? "#559b4b" : shade < 0.13 ? "#43863d" : "#4b9144";
-            ctx.fillRect(x, y, 32, 32);
-            ctx.fillStyle = "rgba(35,91,48,0.16)";
-            ctx.fillRect(x, y + 30, 32, 2);
-            ctx.fillRect(x + 30, y, 2, 32);
-          }
-        }
-        for (let i = 0; i < 520; i++) {
-          const x = Math.floor(rand() * (cw - 5));
-          const y = Math.floor(rand() * (ch - 5));
-          ctx.fillStyle = rand() > 0.5 ? "#397d39" : "#66a956";
-          ctx.fillRect(x, y, 2 + Math.floor(rand() * 3), 2 + Math.floor(rand() * 3));
-        }
-        // Pequenos tufos e flores dão escala ao terreno sem poluir a tela.
-        for (let i = 0; i < 74; i++) {
-          const x = Math.floor(rand() * (cw - 8));
-          const y = Math.floor(rand() * (ch - 8));
-          ctx.fillStyle = "#2f7138"; ctx.fillRect(x + 2, y + 3, 2, 5);
-          ctx.fillStyle = "#76b85b"; ctx.fillRect(x, y + 1, 3, 3); ctx.fillRect(x + 4, y, 3, 4);
-          if (i % 7 === 0) {
-            ctx.fillStyle = "#e9d58a"; ctx.fillRect(x + 3, y - 2, 2, 2);
+        // Chão baseado em atlas de tiles pixel-art 16×16, ampliados sem suavização.
+        // As variações são escolhidas por célula, não por manchas aleatórias sobre uma cor lisa.
+        const atlasTexture = this.textures.exists("gba_ground") ? this.textures.get("gba_ground").getSourceImage() : null;
+        const drawGroundTile = (id, tx, ty) => {
+          if (atlasTexture) ctx.drawImage(atlasTexture, id * 16, 0, 16, 16, tx, ty, TILE, TILE);
+          else { ctx.fillStyle = "#4b9144"; ctx.fillRect(tx, ty, TILE, TILE); }
+        };
+        for (let ty = 0; ty < ch; ty += TILE) {
+          for (let tx = 0; tx < cw; tx += TILE) {
+            const roll = rand();
+            const tileId = roll < 0.12 ? 1 : roll > 0.91 ? 2 : roll > 0.82 ? 3 : 0;
+            drawGroundTile(tileId, tx, ty);
           }
         }
 
@@ -340,16 +325,21 @@
           const h = wa.rect.h * TILE;
           const r2 = mulberry32(wa.rect.x * 31 + wa.rect.y);
           if (wa.type === "tall_grass") {
-            ctx.fillStyle = "#2f6b2c";
-            ctx.fillRect(x, y, w, h);
-            ctx.fillStyle = "#4fae4a";
-            const blades = Math.min(520, Math.floor((w * h) / 180));
-            for (let i = 0; i < blades; i++) {
+            // Mancha de mato em blocos contínuos com tiles alternados e borda orgânica.
+            for (let ty = 0; ty < h; ty += TILE) {
+              for (let tx = 0; tx < w; tx += TILE) {
+                const edge = tx === 0 || ty === 0 || tx + TILE >= w || ty + TILE >= h;
+                const tileId = edge ? 7 : (r2() > 0.5 ? 4 : 5);
+                drawGroundTile(tileId, x + tx, y + ty);
+              }
+            }
+            // Pontas de capim em primeiro plano para quebrar a grade rígida.
+            ctx.fillStyle = "#78b95a";
+            for (let i = 0; i < Math.min(110, Math.floor((w * h) / 520)); i++) {
               const bx = x + Math.floor(r2() * Math.max(1, w - 3));
-              const by = y + Math.floor(r2() * Math.max(1, h - 10));
-              ctx.fillRect(bx, by, 2, 9);
-              ctx.fillRect(bx - 1, by + 3, 1, 5);
-              ctx.fillRect(bx + 2, by + 4, 1, 4);
+              const by = y + Math.floor(r2() * Math.max(1, h - 6));
+              ctx.fillRect(bx, by, 2, 5);
+              ctx.fillRect(bx - 1, by + 2, 1, 3);
             }
           } else if (wa.type === "forest_floor") {
             ctx.fillStyle = "#274d26";
