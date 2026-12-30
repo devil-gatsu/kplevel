@@ -1311,23 +1311,38 @@
       10: ["Pedrânia é a última grande prova regional. A Anciã Rocha espera uma equipe preparada para conquistar o Selo Pedra.", "O Campo de Pedras tem formações curiosas e Elementais resistentes. A exploração por lá é opcional, mas recompensadora.", "Conquiste os dez Selos e você poderá entrar no Torneio dos Dez Selos para desafiar o Campeão."],
     };
     const voice = cityVoices[city.id] || ["Bem-vindo(a)! Explore a cidade, converse com os moradores e cuide dos seus Elementais."];
+    // Personagens do overworld usam sprites reais do FireRed GBA.
+    // Somente os treinadores/NPCs são substituídos: os sprites dos Elementais
+    // permanecem sendo exclusivamente os arquivos originais de LukeLevel.
+    const residentSets = [
+      ["gba_npc_boy", "gba_npc_lass", "gba_npc_old_man_1"],
+      ["gba_npc_fisher", "gba_npc_old_woman", "gba_npc_man"],
+      ["gba_npc_hiker", "gba_npc_cooltrainer_f", "gba_npc_boy"],
+      ["gba_npc_lass", "gba_npc_fisher", "gba_npc_old_man_1"],
+      ["gba_npc_cooltrainer_m", "gba_npc_cooltrainer_f", "gba_npc_man"],
+    ];
+    const palette = residentSets[(city.id - 1) % residentSets.length];
     const people = [
-      { name: "Moradora", tex: "npc_a", special: "quest", line: voice[0] },
-      { name: "Estudioso", tex: "npc_b", line: voice[1] },
-      { name: "Treinadora viajante", tex: "npc_c", line: voice[2] },
+      { name: "Moradora", tex: palette[0], special: "quest", line: voice[0] },
+      { name: "Estudioso", tex: palette[1], line: voice[1] },
+      { name: "Treinadora viajante", tex: palette[2], line: voice[2] },
     ];
     const c = city.cityCenterTile;
     const spots = [[-2, 2], [2, -2], [0, 4]];
     people.forEach((p, i) => {
       const [dx, dy] = spots[i];
-      const spr = scene.add.sprite((c.x + dx) * TILE + 16, (c.y + dy) * TILE + 16, p.tex).setDepth(8);
+      const key = scene.textures.exists(p.tex) ? p.tex : ["npc_a", "npc_b", "npc_c"][i];
+      const spr = scene.add.sprite((c.x + dx) * TILE + 16, (c.y + dy) * TILE + 16, key, 0)
+        .setDepth(8).setScale(scene.textures.exists(p.tex) ? 2 : 1);
       scene.physics.add.existing(spr, true);
       scene.worldGroup.add(spr);
       npcs.push({ sprite: spr, name: p.name, special: p.special || null, line: p.line });
     });
-    // Guardião da cidade (canto noroeste da praça): duelos sequenciais por um Selo
+    // Guardiões recebem silhueta de treinador experiente em vez de boneco genérico.
     if (city.guardian) {
-      const spr = scene.add.sprite((c.x - 3) * TILE + 16, (c.y - 3) * TILE + 16, "npc_b").setDepth(8);
+      const guardianKey = scene.textures.exists("gba_npc_gym_guy") ? "gba_npc_gym_guy" : "npc_b";
+      const spr = scene.add.sprite((c.x - 3) * TILE + 16, (c.y - 3) * TILE + 16, guardianKey, 0)
+        .setDepth(8).setScale(scene.textures.exists(guardianKey) ? 2 : 1);
       scene.physics.add.existing(spr, true);
       scene.worldGroup.add(spr);
       npcs.push({ sprite: spr, name: city.guardian.name, special: "guardian", line: "" });
