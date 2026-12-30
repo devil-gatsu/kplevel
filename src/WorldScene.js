@@ -1285,8 +1285,17 @@
         candidates.push({x,y});
       }
       candidates.forEach((p, i) => {
-        const img = scene.add.image(p.x * TILE + 16, p.y * TILE + 16, "tree")
-          .setDepth(5 + p.y / 1000).setScale(i % 5 === 0 ? 1.12 : 1);
+        // Recorte da copa de árvore do tileset geral FireRed (mantém pixel art nítida).
+        const useGbaTree = scene.textures.exists("gba_general_tiles");
+        const img = scene.add.image(p.x * TILE + 16, p.y * TILE + 16,
+          useGbaTree ? "gba_general_tiles" : "tree")
+          .setOrigin(0.5, 0.82).setDepth(5 + p.y / 1000);
+        if (useGbaTree) {
+          img.setCrop(0, 80, 32, 32);
+          img.setDisplaySize(i % 5 === 0 ? 68 : 64, i % 5 === 0 ? 68 : 64);
+        } else {
+          img.setScale(i % 5 === 0 ? 1.12 : 1);
+        }
         scene.physics.add.existing(img, true);
         scene.worldGroup.add(img);
       });
