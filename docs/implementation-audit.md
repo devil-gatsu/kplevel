@@ -18,11 +18,15 @@ Atualizado em 2026-12-30. Esta lista é uma revisão estática do código e dos 
 - [x] Rotas e cenas para Centro de Cura, Market, Bookp, interiores e duelos de Guardião estão presentes no código.
 - [x] Servidor local sem dependências adicionais, launcher Windows e instruções README adicionados.
 - [x] Checagem de referências no HTML e PNGs: nenhum caminho analisado ausente.
+- [x] Corrigidas as coordenadas de todas as áreas de encontro para ficarem dentro dos limites jogáveis de cada cidade (fonte JSON e mapa JS gerado).
+- [x] Controles virtuais de toque conectados ao movimento, interação e abertura do Bookp; controles não duplicam ao reentrar na cena.
+- [x] Fila de Guardião ajustada para usar três espécies distintas, escolhendo a terceira entre spawns locais quando não definida no dado do Guardião.
 
 ## Divergências / pendências que a implementação precisa resolver
 
 - [ ] `docs/roadmap.md` ainda descreve sistemas como “faltando” ou “protótipo pequeno”, embora o código atual tenha versões desses sistemas. Atualizar roadmap após validação real.
 - [ ] Confirmar no jogo se o mapa grande realmente permite chegar às 10 cidades e se gates/transições são alcançáveis.
+- [ ] Criar transições/áreas reais para Coração Partido e Picos da Tempestade: no momento os Primordiais são acionados em altares dentro de cidades-tema, não em suas zonas globais descritas no mapa.
 - [ ] Confirmar se todas as áreas de spawn usam exatamente o tile/retângulo correto e se encontros não acontecem fora dos biomas esperados.
 - [ ] Verificar em runtime interação de prédios, NPCs, Centro de Cura e Market nas 10 cidades.
 - [ ] Validar batalhas selvagens e de Guardião, troca de criaturas, derrota, fuga, captura, XP e evolução.
