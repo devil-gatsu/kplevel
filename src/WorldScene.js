@@ -235,6 +235,7 @@
       const city = cities.find((c) => c.id === this.startCityId) || cities[0];
       this.currentCity = city;
       this.gates = computeGates(city); // portões de ponto-limite (um por cidade vizinha)
+      const gaps = this.boundaryGaps(city); // aberturas usadas no desenho e nas colisões do perímetro
 
       // ---------- área ativa: só a cidade corrente é desenhada detalhadamente ----------
       // (o mapa-múndi 256×192 existe como dados/coordenadas; cada cidade gera seu
