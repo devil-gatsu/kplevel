@@ -7,6 +7,8 @@
     preload() {
       const D = root.MONSTER_DATA;
       this.load.spritesheet("player", "assets/player.svg", { frameWidth: 32, frameHeight: 48 });
+      // Protagonista no padrão de proporção e pixel art dos RPGs GBA.
+      this.load.spritesheet("gba_player", "assets/gba/characters/player_red.png", { frameWidth: 16, frameHeight: 32 });
       this.load.image("tree", "assets/tree.png");
       this.load.image("gba_ground", "assets/gba_ground.svg");
       // Assets gráficos originais de referência Pokémon FireRed GBA.
