@@ -177,8 +177,8 @@
       }
       GS().save(); // save automático a cada entrada numa área
 
-      // Sombras dos prédios e objetos do mundo
-      this.worldGroup.refresh();
+      // Corpos estáticos são sincronizados ao serem adicionados; não executar
+      // refresh() global aqui evita uma varredura redundante no carregamento.
 
       this.encounterCooldownUntil = 0;
       this.lastTileKey = "";
@@ -407,25 +407,34 @@
     }
 
     createAreaBounds(r) {
-      // Quatro faixas sólidas fora do retângulo + bordas do mundo = jogador preso à área
+      // Agrupa cada trecho contínuo de muro em um único corpo estático.
+      // A versão anterior criava um corpo físico por tile (mais de 140 corpos
+      // apenas no perímetro da primeira cidade), trabalho desnecessário no boot.
       const solid = (xTile, yTile, wTile, hTile) => {
         const z = this.add.zone(xTile * TILE, yTile * TILE, wTile * TILE, hTile * TILE).setOrigin(0, 0);
         this.physics.add.existing(z, true);
         this.worldGroup.add(z);
-        return z;
       };
-      // (as próprias bordas do mundo via setBounds + collider com muros visuais)
-      // Muros nas bordas do retângulo, exceto aberturas:
       const gaps = this.boundaryGaps(this.currentCity);
-      const wall = (tx, ty) => solid(tx, ty, 1, 1);
-      for (let x = r.x; x < r.x + r.w; x++) {
-        if (!gaps.top.includes(x)) wall(x, r.y);
-        if (!gaps.bottom.includes(x)) wall(x, r.y + r.h - 1);
-      }
-      for (let y = r.y; y < r.y + r.h; y++) {
-        if (!gaps.left.includes(y)) wall(r.x, y);
-        if (!gaps.right.includes(y)) wall(r.x + r.w - 1, y);
-      }
+      const addRuns = (start, end, blocked, horizontal, fixed) => {
+        let runStart = null;
+        for (let p = start; p <= end; p++) {
+          const isOpen = p < end && blocked.includes(p);
+          if (!isOpen && runStart === null) runStart = p;
+          if ((isOpen || p === end) && runStart !== null) {
+            const length = p - runStart;
+            if (length > 0) {
+              if (horizontal) solid(runStart, fixed, length, 1);
+              else solid(fixed, runStart, 1, length);
+            }
+            runStart = null;
+          }
+        }
+      };
+      addRuns(r.x, r.x + r.w, gaps.top, true, r.y);
+      addRuns(r.x, r.x + r.w, gaps.bottom, true, r.y + r.h - 1);
+      addRuns(r.y, r.y + r.h, gaps.left, false, r.x);
+      addRuns(r.y, r.y + r.h, gaps.right, false, r.x + r.w - 1);
     }
 
     createBoundarySigns(city, gaps) {
