@@ -173,6 +173,13 @@
       this.stepAccum = 0;
       this.keys = this.input.keyboard.addKeys("W,A,S,D,UP,DOWN,LEFT,RIGHT,E,ENTER,SPACE,B");
       this.input.keyboard.on("keydown-B", () => this.openBookp());
+      if (typeof window.setupInput === "function") window.setupInput();
+      if (typeof window.setTouchControlsVisible === "function") window.setTouchControlsVisible(true);
+      this.touchActionWasDown = false;
+      this.touchBookpWasDown = false;
+      this.events.once("shutdown", () => {
+        if (typeof window.setTouchControlsVisible === "function") window.setTouchControlsVisible(false);
+      });
     }
 
     buildWorld() {
@@ -876,6 +883,11 @@
       else if (k.D.isDown || k.RIGHT.isDown) vx = 1;
       if (k.W.isDown || k.UP.isDown) vy = -1;
       else if (k.S.isDown || k.DOWN.isDown) vy = 1;
+      const touchInput = window.GAME_INPUT;
+      if (touchInput) {
+        if (!vx) vx = touchInput.x;
+        if (!vy) vy = touchInput.y;
+      }
       if (vx || vy) {
         const len = Math.hypot(vx, vy);
         const speed = 175;
@@ -886,9 +898,14 @@
       }
 
       // interação (E / Enter / Espaço)
-      if (Phaser.Input.Keyboard.JustDown(k.E) || Phaser.Input.Keyboard.JustDown(k.ENTER) || Phaser.Input.Keyboard.JustDown(k.SPACE)) {
+      const touchAction = !!(touchInput && touchInput.action);
+      const touchBookp = !!(touchInput && touchInput.bookp);
+      if (Phaser.Input.Keyboard.JustDown(k.E) || Phaser.Input.Keyboard.JustDown(k.ENTER) || Phaser.Input.Keyboard.JustDown(k.SPACE) || (touchAction && !this.touchActionWasDown)) {
         this.interact();
       }
+      if (touchBookp && !this.touchBookpWasDown) this.openBookp();
+      this.touchActionWasDown = touchAction;
+      this.touchBookpWasDown = touchBookp;
 
       // lembra a posição (retorno de batalha volta ao ponto do encontro)
       const gs = GS();
