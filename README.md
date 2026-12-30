@@ -53,15 +53,50 @@ Tipos importam: Água vence Fogo e Rocha, Rocha vence Fogo, Fogo vence Dragão,
 Dragão vence Dragão, Sombrio vence Água — e golpes do mesmo tipo do monstro
 recebem bônus de 25%.
 
-## Rodando localmente
+## Como executar o jogo (Windows)
+
+**Não é necessário instalar Phaser nem rodar o gerador de sprites.** O projeto já inclui o Phaser em `vendor/phaser.min.js` e as imagens em `assets/`.
+
+1. Tenha o [Node.js LTS](https://nodejs.org/) instalado (não exige instalar pacotes do projeto).
+2. Baixe/clique em **Code → Download ZIP** e extraia a pasta do repositório.
+3. Dentro da pasta, dê dois cliques em `scripts/start-game.bat`.
+4. O jogo abrirá no navegador em `http://127.0.0.1:8000`.
+5. Mantenha a janela preta do servidor aberta durante o jogo. Para parar, feche-a ou pressione `Ctrl+C`.
+
+### Iniciar pelo terminal
+
+Na pasta raiz do projeto:
 
 ```bash
-npm install        # instala Phaser e pngjs (dev)
-node scripts/process_assets.js   # (re)gera os sprites em assets/
-npx serve .        # ou: python3 -m http.server
+npm start
 ```
 
-Abra o `index.html` no navegador (ou use a prévia ao vivo).
+Depois abra `http://127.0.0.1:8000`. O servidor usa apenas módulos nativos do Node.js; **não precisa de `npm install`**.
+
+### Alternativa com Python
+
+Se você já tem Python instalado, também pode iniciar um servidor simples:
+
+```bash
+python -m http.server 8000
+```
+
+Em seguida, abra `http://127.0.0.1:8000`. No Windows, se `python` não funcionar, tente `py -m http.server 8000`.
+
+### Se a tela ficar vazia
+
+- Confirme que está acessando pelo endereço HTTP acima, não abrindo `index.html` diretamente como arquivo.
+- Verifique se `vendor/phaser.min.js` e a pasta `assets/` estão presentes após extrair o ZIP.
+- Atualize a página com `Ctrl+F5`.
+- Para verificar erros de sintaxe dos arquivos JavaScript, rode `npm test` na pasta raiz (requer Node.js).
+
+### Testes de sintaxe
+
+```bash
+npm test
+```
+
+Esse teste verifica sintaxe dos scripts, mas **não substitui o teste jogando no navegador** nem garante que todos os sistemas do jogo funcionem.
 
 ## Estrutura
 
