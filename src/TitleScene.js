@@ -41,6 +41,8 @@ class TitleScene extends Phaser.Scene {
     if (window.GameState && window.GameState.loadedSave) {
       hint.setText("ENTER: continuar jornada  ·  N: novo jogo (apaga o save)");
       this.input.keyboard.once("keydown-N", () => {
+        const accepted = window.confirm("Começar uma nova jornada? O salvamento atual será apagado.");
+        if (!accepted) return;
         try { localStorage.removeItem(window.GameState.SAVE_KEY); } catch (e) { /* noop */ }
         window.location.reload();
       });
