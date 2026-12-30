@@ -254,24 +254,37 @@
         ctx.imageSmoothingEnabled = false;
         const rand = mulberry32(1000 + city.id);
 
-        // Base da cidade e detalhes leves (quantidade limitada).
-        ctx.fillStyle = "#478a3c";
+        // Gramado em mosaico orgânico: variação de cor, tufos e pequenas flores.
+        ctx.fillStyle = "#4b9144";
         ctx.fillRect(0, 0, cw, ch);
-        ctx.fillStyle = "#3a7a33";
-        for (let i = 0; i < 260; i++) {
-          const x = Math.floor(rand() * (cw - 4));
-          const y = Math.floor(rand() * (ch - 4));
-          ctx.fillRect(x, y, 4, 4);
+        for (let y = 0; y < ch; y += 32) {
+          for (let x = 0; x < cw; x += 32) {
+            const shade = rand();
+            ctx.fillStyle = shade > 0.76 ? "#559b4b" : shade < 0.13 ? "#43863d" : "#4b9144";
+            ctx.fillRect(x, y, 32, 32);
+            ctx.fillStyle = "rgba(35,91,48,0.16)";
+            ctx.fillRect(x, y + 30, 32, 2);
+            ctx.fillRect(x + 30, y, 2, 32);
+          }
         }
-        ctx.fillStyle = "#55a34a";
-        for (let i = 0; i < 180; i++) {
-          const x = Math.floor(rand() * (cw - 3));
-          const y = Math.floor(rand() * (ch - 3));
-          ctx.fillRect(x, y, 3, 3);
+        for (let i = 0; i < 520; i++) {
+          const x = Math.floor(rand() * (cw - 5));
+          const y = Math.floor(rand() * (ch - 5));
+          ctx.fillStyle = rand() > 0.5 ? "#397d39" : "#66a956";
+          ctx.fillRect(x, y, 2 + Math.floor(rand() * 3), 2 + Math.floor(rand() * 3));
+        }
+        // Pequenos tufos e flores dão escala ao terreno sem poluir a tela.
+        for (let i = 0; i < 74; i++) {
+          const x = Math.floor(rand() * (cw - 8));
+          const y = Math.floor(rand() * (ch - 8));
+          ctx.fillStyle = "#2f7138"; ctx.fillRect(x + 2, y + 3, 2, 5);
+          ctx.fillStyle = "#76b85b"; ctx.fillRect(x, y + 1, 3, 3); ctx.fillRect(x + 4, y, 3, 4);
+          if (i % 7 === 0) {
+            ctx.fillStyle = "#e9d58a"; ctx.fillRect(x + 3, y - 2, 2, 2);
+          }
         }
 
-        // Caminhos entre a praça e os habitats.
-        ctx.fillStyle = "#c9a85f";
+        // Caminhos com bordas de terra escura e miolo claro.
         const centerPx = {
           x: (city.cityCenterTile.x - cityRect.x) * TILE,
           y: (city.cityCenterTile.y - cityRect.y) * TILE
@@ -279,23 +292,37 @@
         (city.wildAreas || []).forEach((wa) => {
           const wcx = (wa.rect.x + wa.rect.w / 2 - cityRect.x) * TILE;
           const wcy = (wa.rect.y + wa.rect.h / 2 - cityRect.y) * TILE;
-          ctx.fillRect(Math.min(centerPx.x, wcx), centerPx.y - 6, Math.abs(wcx - centerPx.x), 12);
-          ctx.fillRect(wcx - 6, Math.min(centerPx.y, wcy), 12, Math.abs(wcy - centerPx.y));
+          const left = Math.min(centerPx.x, wcx), top = Math.min(centerPx.y, wcy);
+          const width = Math.abs(wcx - centerPx.x), height = Math.abs(wcy - centerPx.y);
+          ctx.fillStyle = "#987747";
+          ctx.fillRect(left - 2, centerPx.y - 10, width + 4, 20);
+          ctx.fillRect(wcx - 10, top - 2, 20, height + 4);
+          ctx.fillStyle = "#d0b477";
+          ctx.fillRect(left, centerPx.y - 7, width, 14);
+          ctx.fillRect(wcx - 7, top, 14, height);
+          ctx.fillStyle = "rgba(255,239,190,0.35)";
+          ctx.fillRect(left, centerPx.y - 7, width, 2);
+          ctx.fillRect(wcx - 7, top, 2, height);
         });
 
-        // Praça central.
-        ctx.fillStyle = "#b9b3a4";
-        ctx.fillRect(centerPx.x - 3 * TILE, centerPx.y - 3 * TILE, 6 * TILE, 6 * TILE);
-        ctx.strokeStyle = "rgba(143,137,123,0.8)";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        for (let i = -3; i <= 3; i++) {
-          ctx.moveTo(centerPx.x + i * TILE, centerPx.y - 3 * TILE);
-          ctx.lineTo(centerPx.x + i * TILE, centerPx.y + 3 * TILE);
-          ctx.moveTo(centerPx.x - 3 * TILE, centerPx.y + i * TILE);
-          ctx.lineTo(centerPx.x + 3 * TILE, centerPx.y + i * TILE);
+        // Praça de pedra com moldura, paginação alternada e pequenos desgastes.
+        const plazaX = centerPx.x - 3 * TILE, plazaY = centerPx.y - 3 * TILE;
+        ctx.fillStyle = "#786e61"; ctx.fillRect(plazaX - 5, plazaY - 5, 6 * TILE + 10, 6 * TILE + 10);
+        ctx.fillStyle = "#c6bca7"; ctx.fillRect(plazaX, plazaY, 6 * TILE, 6 * TILE);
+        for (let row = 0; row < 6; row++) {
+          for (let col = 0; col < 6; col++) {
+            const x = plazaX + col * TILE, y = plazaY + row * TILE;
+            ctx.fillStyle = (row + col) % 2 ? "#b8ad98" : "#d0c6b1";
+            ctx.fillRect(x + 1, y + 1, TILE - 2, TILE - 2);
+            ctx.fillStyle = "rgba(91,78,63,0.18)";
+            ctx.fillRect(x + 2, y + TILE - 3, TILE - 4, 2);
+            ctx.fillRect(x + TILE - 3, y + 2, 2, TILE - 4);
+            ctx.fillStyle = "rgba(255,250,224,0.22)";
+            ctx.fillRect(x + 3, y + 3, 8, 2);
+          }
         }
-        ctx.stroke();
+        ctx.strokeStyle = "#8f8574"; ctx.lineWidth = 3;
+        ctx.strokeRect(plazaX + 2, plazaY + 2, 6 * TILE - 4, 6 * TILE - 4);
 
         // Habitats: detalhes decorativos limitados para manter a entrada rápida.
         (city.wildAreas || []).forEach((wa) => {
