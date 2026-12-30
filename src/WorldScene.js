@@ -68,9 +68,15 @@
     }
 
     create() {
+      const markBoot = (stage) => {
+        root.__LUKELEVEL_BOOT_STAGE = stage;
+        if (typeof console !== "undefined" && console.info) console.info("[LukeLevel boot]", stage);
+      };
+      markBoot("WorldScene.create: início");
       const D = root.MONSTER_DATA;
       const MAP = root.SEASON1_MAP;
       GS().init();
+      markBoot("GameState inicializado");
       this.add.text(8, 8, "", { fontSize: "12px" }).setVisible(false); // reserva câmera
       if (this.interior) {
         this.cameras.main.setBounds(0, 0, IW * TILE, IH * TILE);
@@ -81,7 +87,9 @@
       }
       this.cameras.main.fadeIn(200, 0, 0, 0);
 
+      markBoot("iniciando buildWorld");
       this.buildWorld();
+      markBoot("buildWorld concluído");
 
       // Jogador
       const { x, y } = this.citySpawn;
@@ -102,6 +110,7 @@
         });
       });
       this.physics.add.collider(this.player, this.worldGroup);
+      markBoot("jogador e colisões criados");
 
       // HUD
       this.leadMon = GS().lead();
@@ -113,6 +122,7 @@
       this.hudBookp = this.add.text(10, 86, "", hudStyle).setScrollFactor(0).setDepth(1000);
       this.hudDir = this.add.text(10, 112, "", hudStyle).setScrollFactor(0).setDepth(1000);
       this.refreshHud();
+      markBoot("HUD criado");
 
       const hintStyle = { fontSize: "13px", color: "#fff", backgroundColor: "rgba(0,0,0,0.55)", padding: { x: 6, y: 3 }, align: "center" };
       this.hint = this.add.text(8, this.scale.height - 34, "", hintStyle).setScrollFactor(0).setDepth(1000);
@@ -175,7 +185,9 @@
         const sp = root.MONSTER_DATA && root.MONSTER_DATA.SPECIES_BY_ID[this.battleDex];
         this.showDialog("✨ Elemental Primordial!", `${sp ? sp.name : "Primordial"} registrado no Bookp (${GS().capturedCount()}/40).\nUm encontro que acontece uma única vez na Era do Conhecimento!`);
       }
+      markBoot("salvando progresso");
       GS().save(); // save automático a cada entrada numa área
+      markBoot("inicialização concluída");
 
       // Corpos estáticos são sincronizados ao serem adicionados; não executar
       // refresh() global aqui evita uma varredura redundante no carregamento.
@@ -331,6 +343,8 @@
         texture.refresh();
       }
       this.bgCity = this.add.image(cx, cy, cityKey).setOrigin(0, 0).setDepth(1);
+      root.__LUKELEVEL_BOOT_STAGE = "buildWorld: fundo criado";
+      if (typeof console !== "undefined" && console.info) console.info("[LukeLevel boot] buildWorld: fundo criado");
 
       // ---------- bordas do retângulo da cidade (muro de pedra com aberturas) ----------
       const border = this.add.graphics().setDepth(5);
@@ -372,11 +386,15 @@
 
       // ---------- prédios temáticos ----------
       this.facilities = createFacilities(this, city, { cx, cy, TILE });
+      root.__LUKELEVEL_BOOT_STAGE = "buildWorld: prédios criados";
+      if (typeof console !== "undefined" && console.info) console.info("[LukeLevel boot] buildWorld: prédios criados");
       this.centerDoorXY = this.facilities.centerDoor;
       this.doors = this.facilities.doors || []; // tiles de porta (warp p/ interior)
 
       // ---------- NPCs ----------
       this.npcs = createNpcs(this, city);
+      root.__LUKELEVEL_BOOT_STAGE = "buildWorld: NPCs criados";
+      if (typeof console !== "undefined" && console.info) console.info("[LukeLevel boot] buildWorld: NPCs criados");
 
       // ---------- Altar de Primordial (encontro único, se a cidade tem um) ----------
       this.altar = null;
@@ -397,6 +415,8 @@
 
       // Limites sólidos da área (fora do retângulo da cidade é bloqueio)
       this.createAreaBounds(cityRect);
+      root.__LUKELEVEL_BOOT_STAGE = "buildWorld: limites criados";
+      if (typeof console !== "undefined" && console.info) console.info("[LukeLevel boot] buildWorld: limites criados");
     }
 
     boundaryGaps(city) {
