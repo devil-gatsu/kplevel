@@ -225,77 +225,110 @@
       // Melhor: canvas único por cidade, gerado uma vez e cacheado.
       const cityKey = "citybg_" + city.id;
       if (!this.textures.exists(cityKey)) {
-        const g = this.make.graphics({ x: 0, y: 0, add: false });
+        // Canvas 2D evita milhares de comandos Graphics/WebGL na mesma frame.
+        // A cidade continua sendo gerada proceduralmente, mas com custo de CPU menor.
+        const texture = this.textures.createCanvas(cityKey, cw, ch);
+        const ctx = texture.getContext();
+        ctx.imageSmoothingEnabled = false;
         const rand = mulberry32(1000 + city.id);
-        // base grama
-        g.fillStyle(0x478a3c, 1); g.fillRect(0, 0, cw, ch);
-        for (let i = 0; i < cw * ch / 900; i++) {
-          g.fillStyle(rand() > 0.5 ? 0x3a7a33 : 0x55a34a, 0.7);
-          g.fillRect(Math.floor(rand() * (cw - 4)), Math.floor(rand() * (ch - 4)), 4, 4);
+
+        // Base da cidade e detalhes leves (quantidade limitada).
+        ctx.fillStyle = "#478a3c";
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.fillStyle = "#3a7a33";
+        for (let i = 0; i < 260; i++) {
+          const x = Math.floor(rand() * (cw - 4));
+          const y = Math.floor(rand() * (ch - 4));
+          ctx.fillRect(x, y, 4, 4);
         }
-        // caminhos (retas entre centro da cidade e cada área selvagem)
-        g.fillStyle(0xc9a85f, 1);
-        const centerPx = { x: (city.cityCenterTile.x - cityRect.x) * TILE, y: (city.cityCenterTile.y - cityRect.y) * TILE };
+        ctx.fillStyle = "#55a34a";
+        for (let i = 0; i < 180; i++) {
+          const x = Math.floor(rand() * (cw - 3));
+          const y = Math.floor(rand() * (ch - 3));
+          ctx.fillRect(x, y, 3, 3);
+        }
+
+        // Caminhos entre a praça e os habitats.
+        ctx.fillStyle = "#c9a85f";
+        const centerPx = {
+          x: (city.cityCenterTile.x - cityRect.x) * TILE,
+          y: (city.cityCenterTile.y - cityRect.y) * TILE
+        };
         (city.wildAreas || []).forEach((wa) => {
           const wcx = (wa.rect.x + wa.rect.w / 2 - cityRect.x) * TILE;
           const wcy = (wa.rect.y + wa.rect.h / 2 - cityRect.y) * TILE;
-          // caminho horizontal e vertical (em L)
-          const x1 = Math.min(centerPx.x, wcx), x2 = Math.max(centerPx.x, wcx);
-          const y1 = Math.min(centerPx.y, wcy), y2 = Math.max(centerPx.y, wcy);
-          g.fillRect(x1, centerPx.y - 6, x2 - x1, 12);
-          g.fillRect(wcx - 6, y1, 12, y2 - y1);
+          ctx.fillRect(Math.min(centerPx.x, wcx), centerPx.y - 6, Math.abs(wcx - centerPx.x), 12);
+          ctx.fillRect(wcx - 6, Math.min(centerPx.y, wcy), 12, Math.abs(wcy - centerPx.y));
         });
-        // praça central
-        g.fillStyle(0xb9b3a4, 1);
-        g.fillRect(centerPx.x - 3 * TILE, centerPx.y - 3 * TILE, 6 * TILE, 6 * TILE);
-        g.lineStyle(2, 0x8f897b, 0.8);
+
+        // Praça central.
+        ctx.fillStyle = "#b9b3a4";
+        ctx.fillRect(centerPx.x - 3 * TILE, centerPx.y - 3 * TILE, 6 * TILE, 6 * TILE);
+        ctx.strokeStyle = "rgba(143,137,123,0.8)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
         for (let i = -3; i <= 3; i++) {
-          g.beginPath(); g.moveTo(centerPx.x + i * TILE, centerPx.y - 3 * TILE); g.lineTo(centerPx.x + i * TILE, centerPx.y + 3 * TILE); g.strokePath();
-          g.beginPath(); g.moveTo(centerPx.x - 3 * TILE, centerPx.y + i * TILE); g.lineTo(centerPx.x + 3 * TILE, centerPx.y + i * TILE); g.strokePath();
+          ctx.moveTo(centerPx.x + i * TILE, centerPx.y - 3 * TILE);
+          ctx.lineTo(centerPx.x + i * TILE, centerPx.y + 3 * TILE);
+          ctx.moveTo(centerPx.x - 3 * TILE, centerPx.y + i * TILE);
+          ctx.lineTo(centerPx.x + 3 * TILE, centerPx.y + i * TILE);
         }
-        // áreas selvagens
+        ctx.stroke();
+
+        // Habitats: detalhes decorativos limitados para manter a entrada rápida.
         (city.wildAreas || []).forEach((wa) => {
-          const x = (wa.rect.x - cityRect.x) * TILE, y = (wa.rect.y - cityRect.y) * TILE;
-          const w = wa.rect.w * TILE, h = wa.rect.h * TILE;
+          const x = (wa.rect.x - cityRect.x) * TILE;
+          const y = (wa.rect.y - cityRect.y) * TILE;
+          const w = wa.rect.w * TILE;
+          const h = wa.rect.h * TILE;
+          const r2 = mulberry32(wa.rect.x * 31 + wa.rect.y);
           if (wa.type === "tall_grass") {
-            g.fillStyle(0x2f6b2c, 1); g.fillRect(x, y, w, h);
-            const r2 = mulberry32(wa.rect.x * 31 + wa.rect.y);
-            g.fillStyle(0x4fae4a, 1);
-            for (let i = 0; i < (w * h) / 180; i++) {
-              const bx = x + Math.floor(r2() * (w - 3)), by = y + Math.floor(r2() * (h - 10));
-              g.fillRect(bx, by, 2, 9); g.fillRect(bx - 1, by + 3, 1, 5); g.fillRect(bx + 2, by + 4, 1, 4);
+            ctx.fillStyle = "#2f6b2c";
+            ctx.fillRect(x, y, w, h);
+            ctx.fillStyle = "#4fae4a";
+            const blades = Math.min(520, Math.floor((w * h) / 180));
+            for (let i = 0; i < blades; i++) {
+              const bx = x + Math.floor(r2() * Math.max(1, w - 3));
+              const by = y + Math.floor(r2() * Math.max(1, h - 10));
+              ctx.fillRect(bx, by, 2, 9);
+              ctx.fillRect(bx - 1, by + 3, 1, 5);
+              ctx.fillRect(bx + 2, by + 4, 1, 4);
             }
           } else if (wa.type === "forest_floor") {
-            g.fillStyle(0x274d26, 1); g.fillRect(x, y, w, h);
-            const r2 = mulberry32(wa.rect.x * 17 + wa.rect.y * 7);
-            for (let i = 0; i < (w * h) / 900; i++) {
-              g.fillStyle(r2() > 0.5 ? 0x6b4a2b : 0x3a6b35, 0.8);
-              g.fillRect(x + Math.floor(r2() * (w - 4)), y + Math.floor(r2() * (h - 4)), 4, 4);
+            ctx.fillStyle = "#274d26";
+            ctx.fillRect(x, y, w, h);
+            for (let i = 0; i < Math.min(180, Math.floor((w * h) / 900)); i++) {
+              ctx.fillStyle = r2() > 0.5 ? "#6b4a2b" : "#3a6b35";
+              ctx.fillRect(x + Math.floor(r2() * Math.max(1, w - 4)), y + Math.floor(r2() * Math.max(1, h - 4)), 4, 4);
             }
-            // troncos de árvores
-            g.fillStyle(0x5a3d22, 1);
-            for (let i = 0; i < (w * h) / 5200; i++) {
-              const tx = x + 24 + Math.floor(r2() * (w - 48)), ty = y + 20 + Math.floor(r2() * (h - 44));
-              g.fillRect(tx, ty, 8, 14);
-              g.fillStyle(0x2e6b2a, 1); g.fillCircle(tx + 4, ty + 2, 16);
-              g.fillStyle(0x5a3d22, 1);
+            ctx.fillStyle = "#5a3d22";
+            for (let i = 0; i < Math.min(24, Math.floor((w * h) / 5200)); i++) {
+              const tx = x + 24 + Math.floor(r2() * Math.max(1, w - 48));
+              const ty = y + 20 + Math.floor(r2() * Math.max(1, h - 44));
+              ctx.fillRect(tx, ty, 8, 14);
+              ctx.fillStyle = "#2e6b2a";
+              ctx.beginPath(); ctx.arc(tx + 4, ty + 2, 16, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = "#5a3d22";
             }
           } else if (wa.type === "cave_floor") {
-            g.fillStyle(0x4a4a55, 1); g.fillRect(x, y, w, h);
-            const r2 = mulberry32(wa.rect.x * 13 + wa.rect.y * 3);
-            for (let i = 0; i < (w * h) / 600; i++) {
-              g.fillStyle(r2() > 0.5 ? 0x3a3a44 : 0x5d5d6b, 0.8);
-              g.fillRect(x + Math.floor(r2() * (w - 5)), y + Math.floor(r2() * (h - 5)), 5, 5);
+            ctx.fillStyle = "#4a4a55";
+            ctx.fillRect(x, y, w, h);
+            for (let i = 0; i < Math.min(220, Math.floor((w * h) / 600)); i++) {
+              ctx.fillStyle = r2() > 0.5 ? "#3a3a44" : "#5d5d6b";
+              ctx.fillRect(x + Math.floor(r2() * Math.max(1, w - 5)), y + Math.floor(r2() * Math.max(1, h - 5)), 5, 5);
             }
-            g.lineStyle(2, 0x2d2d36, 1);
-            for (let i = 0; i < (w * h) / 6000; i++) {
-              const sx = x + Math.floor(r2() * w), sy = y + Math.floor(r2() * h);
-              g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + 16, sy + 6); g.lineTo(sx + 30, sy + 2); g.strokePath();
+            ctx.strokeStyle = "#2d2d36";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let i = 0; i < Math.min(70, Math.floor((w * h) / 6000)); i++) {
+              const sx = x + Math.floor(r2() * w);
+              const sy = y + Math.floor(r2() * h);
+              ctx.moveTo(sx, sy); ctx.lineTo(sx + 16, sy + 6); ctx.lineTo(sx + 30, sy + 2);
             }
+            ctx.stroke();
           }
         });
-        g.generateTexture(cityKey, cw, ch);
-        g.destroy();
+        texture.refresh();
       }
       this.bgCity = this.add.image(cx, cy, cityKey).setOrigin(0, 0).setDepth(1);
 
