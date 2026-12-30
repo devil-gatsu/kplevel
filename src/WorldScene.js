@@ -112,33 +112,32 @@
       this.physics.add.collider(this.player, this.worldGroup);
       markBoot("jogador e colisões criados");
 
-      // HUD em painel de aventura: hierarquia clara sem cobrir o centro da praça.
+      // HUD compacto: fica fora da área principal do mapa e continua legível em janela reduzida.
       this.leadMon = GS().lead();
       this.updateHud();
       const hudFrame = this.add.graphics().setScrollFactor(0).setDepth(990);
-      hudFrame.fillStyle(0x182b32, 0.94); hudFrame.fillRoundedRect(12, 12, 330, 126, 8);
-      hudFrame.lineStyle(3, 0x354f4a, 1); hudFrame.strokeRoundedRect(12, 12, 330, 126, 8);
-      hudFrame.lineStyle(1, 0xd8b66e, 0.95); hudFrame.strokeRoundedRect(17, 17, 320, 116, 5);
-      hudFrame.fillStyle(0xd8b66e, 1); hudFrame.fillRect(25, 25, 5, 98);
-      const hudStyle = { fontFamily: "monospace", fontSize: "13px", color: "#f7f0d9", fontStyle: "bold", padding: { x: 2, y: 2 } };
-      this.hudCity = this.add.text(39, 22, "", { ...hudStyle, fontSize: "15px", color: "#f2cf83" }).setScrollFactor(0).setDepth(1000);
-      this.hudLead = this.add.text(39, 49, "", hudStyle).setScrollFactor(0).setDepth(1000);
-      this.hudFrag = this.add.text(39, 72, "", hudStyle).setScrollFactor(0).setDepth(1000);
-      this.hudBookp = this.add.text(39, 95, "", hudStyle).setScrollFactor(0).setDepth(1000);
-      this.hudDir = this.add.text(39, 116, "", { ...hudStyle, fontSize: "10px", color: "#b9d2c4" }).setScrollFactor(0).setDepth(1000);
+      hudFrame.fillStyle(0x203c3a, 0.94); hudFrame.fillRect(8, 8, 250, 82);
+      hudFrame.lineStyle(2, 0xd8b66e, 1); hudFrame.strokeRect(8, 8, 250, 82);
+      hudFrame.lineStyle(1, 0x8fa88a, 1); hudFrame.strokeRect(12, 12, 242, 74);
+      const hudStyle = { fontFamily: "monospace", fontSize: "11px", color: "#fff3d6", fontStyle: "bold" };
+      this.hudCity = this.add.text(18, 16, "", { ...hudStyle, fontSize: "13px", color: "#f2cf83" }).setScrollFactor(0).setDepth(1000);
+      this.hudLead = this.add.text(18, 36, "", hudStyle).setScrollFactor(0).setDepth(1000);
+      this.hudFrag = this.add.text(18, 52, "", hudStyle).setScrollFactor(0).setDepth(1000);
+      this.hudBookp = this.add.text(18, 68, "", hudStyle).setScrollFactor(0).setDepth(1000);
+      this.hudDir = this.add.text(18, 82, "", { ...hudStyle, fontSize: "9px", color: "#c5d9c5" }).setScrollFactor(0).setDepth(1000);
 
       const hintFrame = this.add.graphics().setScrollFactor(0).setDepth(990);
-      hintFrame.fillStyle(0x182b32, 0.92); hintFrame.fillRoundedRect(220, this.scale.height - 43, 560, 30, 6);
-      hintFrame.lineStyle(2, 0xd8b66e, 0.9); hintFrame.strokeRoundedRect(220, this.scale.height - 43, 560, 30, 6);
-      const hintStyle = { fontFamily: "monospace", fontSize: "12px", color: "#fff3d6", align: "center" };
-      this.hint = this.add.text(this.scale.width / 2, this.scale.height - 28, "", hintStyle).setOrigin(0.5).setScrollFactor(0).setDepth(1000);
+      hintFrame.fillStyle(0x203c3a, 0.94); hintFrame.fillRect(270, this.scale.height - 32, 460, 24);
+      hintFrame.lineStyle(1, 0xd8b66e, 1); hintFrame.strokeRect(270, this.scale.height - 32, 460, 24);
+      const hintStyle = { fontFamily: "monospace", fontSize: "10px", color: "#fff3d6", align: "center" };
+      this.hint = this.add.text(this.scale.width / 2, this.scale.height - 20, "", hintStyle).setOrigin(0.5).setScrollFactor(0).setDepth(1000);
 
       // Só atualiza o HUD depois que todos os textos, inclusive a dica, existem.
       this.refreshHud();
       markBoot("HUD e dica criados");
 
       this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
-      this.cameras.main.setZoom(this.interior ? 1.5 : 1.15);
+      this.cameras.main.setZoom(this.interior ? 1.65 : 1.5);
 
       // Entrada pela descrição da fase de design para spawn em cidade específica
       if (this.returnData && this.returnData.spawnHint === "centerDoor") {
@@ -284,25 +283,34 @@
           }
         }
 
-        // Caminhos com bordas de terra escura e miolo claro.
+        // Estradas em cruz com pequenas curvas: a praça liga-se às quatro saídas da aldeia.
         const centerPx = {
           x: (city.cityCenterTile.x - cityRect.x) * TILE,
           y: (city.cityCenterTile.y - cityRect.y) * TILE
         };
-        (city.wildAreas || []).forEach((wa) => {
-          const wcx = (wa.rect.x + wa.rect.w / 2 - cityRect.x) * TILE;
-          const wcy = (wa.rect.y + wa.rect.h / 2 - cityRect.y) * TILE;
-          const left = Math.min(centerPx.x, wcx), top = Math.min(centerPx.y, wcy);
-          const width = Math.abs(wcx - centerPx.x), height = Math.abs(wcy - centerPx.y);
-          ctx.fillStyle = "#987747";
-          ctx.fillRect(left - 2, centerPx.y - 10, width + 4, 20);
-          ctx.fillRect(wcx - 10, top - 2, 20, height + 4);
+        const road = (x1, y1, x2, y2, width = 28) => {
+          const minX = Math.min(x1, x2), minY = Math.min(y1, y2);
+          const w = Math.abs(x2 - x1), h = Math.abs(y2 - y1);
+          ctx.fillStyle = "#8c704b";
+          if (w > h) ctx.fillRect(minX, y1 - width / 2 - 2, w, width + 4);
+          else ctx.fillRect(x1 - width / 2 - 2, minY, width + 4, h);
           ctx.fillStyle = "#d0b477";
-          ctx.fillRect(left, centerPx.y - 7, width, 14);
-          ctx.fillRect(wcx - 7, top, 14, height);
-          ctx.fillStyle = "rgba(255,239,190,0.35)";
-          ctx.fillRect(left, centerPx.y - 7, width, 2);
-          ctx.fillRect(wcx - 7, top, 2, height);
+          if (w > h) ctx.fillRect(minX, y1 - width / 2, w, width);
+          else ctx.fillRect(x1 - width / 2, minY, width, h);
+          ctx.fillStyle = "rgba(255,244,207,0.32)";
+          if (w > h) ctx.fillRect(minX, y1 - width / 2, w, 3);
+          else ctx.fillRect(x1 - width / 2, minY, 3, h);
+        };
+        const gatePoints = (this.gates || []).map(g => ({
+          x: ((g.side === "left" ? cityRect.x : g.side === "right" ? cityRect.x + cityRect.w : g.along[0] + 1) - cityRect.x) * TILE,
+          y: ((g.side === "top" ? cityRect.y : g.side === "bottom" ? cityRect.y + cityRect.h : g.along[0] + 1) - cityRect.y) * TILE,
+        }));
+        gatePoints.forEach(p => road(centerPx.x, centerPx.y, p.x, p.y, 30));
+        // Ramificações para os habitats, mantendo o caminho de acesso visível.
+        (city.wildAreas || []).forEach((wa) => {
+          const wx = (wa.rect.x + wa.rect.w / 2 - cityRect.x) * TILE;
+          const wy = (wa.rect.y + wa.rect.h / 2 - cityRect.y) * TILE;
+          road(centerPx.x, centerPx.y, wx, wy, 22);
         });
 
         // Praça de pedra com moldura, paginação alternada e pequenos desgastes.
@@ -1260,11 +1268,34 @@
       out.doors.push({ tx: center.x + dx, ty: center.y + dy + 2, kind: "house", houseIndex: i });
     });
 
-    // Árvores decorativas ao redor da praça
+    // Bosques em grupos orgânicos, como nas rotas dos RPGs portáteis.
+    // A posição é determinística por cidade e evita praça, prédios e portões.
     if (scene.textures.exists("tree")) {
-      [[-5, -5], [5, -5], [-5, 5], [5, 5]].forEach(([dx, dy]) => {
-        const img = scene.add.image((center.x + dx) * TILE + 16, (center.y + dy) * TILE + 16, "tree").setDepth(6);
+      const reserved = [
+        { x: center.x, y: center.y, r: 8 },
+        { x: city.medicalCenterTile.x, y: city.medicalCenterTile.y, r: 3 },
+        { x: city.marketTile.x, y: city.marketTile.y, r: 3 },
+      ];
+      const seeded = (city.id * 7919) >>> 0;
+      let seed = seeded;
+      const random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+      const candidates = [];
+      // Copas agrupadas em clareiras nos quatro cantos e ao longo das bordas.
+      for (let i = 0; i < 110; i++) {
+        const x = city.mapRect.x + 2 + Math.floor(random() * (city.mapRect.w - 4));
+        const y = city.mapRect.y + 2 + Math.floor(random() * (city.mapRect.h - 4));
+        if (reserved.some(p => Math.abs(x-p.x) < p.r && Math.abs(y-p.y) < p.r)) continue;
+        if ((scene.gates || []).some(g => g.side === "top" || g.side === "bottom"
+          ? Math.abs(x - (g.along[0] + 1)) < 3 && (y < city.mapRect.y + 4 || y > city.mapRect.y + city.mapRect.h - 4)
+          : Math.abs(y - (g.along[0] + 1)) < 3 && (x < city.mapRect.x + 4 || x > city.mapRect.x + city.mapRect.w - 4))) continue;
+        if (candidates.some(p => Math.abs(p.x-x) < 2 && Math.abs(p.y-y) < 2)) continue;
+        candidates.push({x,y});
+      }
+      candidates.forEach((p, i) => {
+        const img = scene.add.image(p.x * TILE + 16, p.y * TILE + 16, "tree")
+          .setDepth(5 + p.y / 1000).setScale(i % 5 === 0 ? 1.12 : 1);
         scene.physics.add.existing(img, true);
+        img.body.setSize(22, 18).setOffset(5, 28);
         scene.worldGroup.add(img);
       });
     }
