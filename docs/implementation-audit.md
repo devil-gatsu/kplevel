@@ -21,6 +21,9 @@ Atualizado em 2026-12-30. Esta lista é uma revisão estática do código e dos 
 - [x] Corrigidas as coordenadas de todas as áreas de encontro para ficarem dentro dos limites jogáveis de cada cidade (fonte JSON e mapa JS gerado).
 - [x] Controles virtuais de toque conectados ao movimento, interação e abertura do Bookp; controles não duplicam ao reentrar na cena.
 - [x] Fila de Guardião ajustada para usar três espécies distintas, escolhendo a terceira entre spawns locais quando não definida no dado do Guardião.
+- [x] Inventário fora de batalha adicionado: Poção, Elixir Total e Repelente podem ser usados pelo menu (tecla I); compra do repelente não ativa seu efeito e ele não pode ser consumido durante combate.
+- [x] Orbe Aprimorada restrita aos Markets de Brasa Viva, Vale da Aurora e Pedrânia.
+- [x] Novo jogo (tecla N na tela de título) pede confirmação antes de apagar o save.
 
 ## Divergências / pendências que a implementação precisa resolver
 
