@@ -93,22 +93,33 @@
 
       // Jogador
       const { x, y } = this.citySpawn;
-      this.player = this.physics.add.sprite(x, y, "player", 0);
+      const playerTexture = this.textures.exists("gba_player") ? "gba_player" : "player";
+      this.player = this.physics.add.sprite(x, y, playerTexture, 0);
+      if (playerTexture === "gba_player") this.player.setScale(2);
       this.player.setCollideWorldBounds(true);
       // Corpo de colisão concentrado nos pés, como nos RPGs top-down de GBA.
       this.player.setSize(18, 18).setOffset(7, 29);
       this.player.setDepth(10);
       this.player.setData("isPlayer", true);
       this.playerFacing = "down";
-      const playerDirections = ["down", "up", "left", "right"];
-      playerDirections.forEach((direction, row) => {
-        this.anims.create({
-          key: `player-walk-${direction}`,
-          frames: this.anims.generateFrameNumbers("player", { start: row * 3, end: row * 3 + 2 }),
-          frameRate: 9,
-          repeat: -1,
+      if (playerTexture === "gba_player") {
+        [["down", 0], ["up", 3], ["right", 6]].forEach(([direction, start]) => {
+          this.anims.create({
+            key: `player-walk-${direction}`,
+            frames: this.anims.generateFrameNumbers("gba_player", { start, end: start + 2 }),
+            frameRate: 8, repeat: -1,
+          });
         });
-      });
+        this.anims.create({ key: "player-walk-left", frames: this.anims.generateFrameNumbers("gba_player", { start: 6, end: 8 }), frameRate: 8, repeat: -1 });
+      } else {
+        ["down", "up", "left", "right"].forEach((direction, row) => {
+          this.anims.create({
+            key: `player-walk-${direction}`,
+            frames: this.anims.generateFrameNumbers("player", { start: row * 3, end: row * 3 + 2 }),
+            frameRate: 9, repeat: -1,
+          });
+        });
+      }
       this.physics.add.collider(this.player, this.worldGroup);
       markBoot("jogador e colisões criados");
 
@@ -253,19 +264,30 @@
         ctx.imageSmoothingEnabled = false;
         const rand = mulberry32(1000 + city.id);
 
-        // Chão baseado em atlas de tiles pixel-art 16×16, ampliados sem suavização.
-        // As variações são escolhidas por célula, não por manchas aleatórias sobre uma cor lisa.
-        const atlasTexture = this.textures.exists("gba_ground") ? this.textures.get("gba_ground").getSourceImage() : null;
+        // Terreno desenhado como tilemap GBA: base verde em blocos de 16px,
+        // ruído controlado, tufos e flores posicionados em grade irregular.
         const drawGroundTile = (id, tx, ty) => {
-          if (atlasTexture) ctx.drawImage(atlasTexture, id * 16, 0, 16, 16, tx, ty, TILE, TILE);
-          else { ctx.fillStyle = "#4b9144"; ctx.fillRect(tx, ty, TILE, TILE); }
+          const palettes = [
+            ["#5b984b", "#609e50", "#4f8c43"],
+            ["#568f48", "#60984b", "#4a8540"],
+            ["#659f52", "#6aa658", "#568e46"],
+            ["#4d8741", "#579249", "#467b3b"],
+          ];
+          const pal = palettes[id % palettes.length];
+          ctx.fillStyle = pal[0]; ctx.fillRect(tx, ty, TILE, TILE);
+          for (let py = 2; py < TILE; py += 8) for (let px = 2; px < TILE; px += 8) {
+            const n = rand();
+            ctx.fillStyle = n > 0.68 ? pal[1] : n < 0.18 ? pal[2] : pal[0];
+            ctx.fillRect(tx + px + Math.floor(rand() * 3), ty + py + Math.floor(rand() * 3), 3 + Math.floor(rand() * 3), 2);
+          }
+          if (rand() > 0.82) {
+            const fx = tx + 7 + Math.floor(rand() * 18), fy = ty + 7 + Math.floor(rand() * 18);
+            ctx.fillStyle = "#d7d879"; ctx.fillRect(fx, fy, 3, 3);
+            ctx.fillStyle = "#f0e8a2"; ctx.fillRect(fx + 1, fy - 2, 2, 2);
+          }
         };
         for (let ty = 0; ty < ch; ty += TILE) {
-          for (let tx = 0; tx < cw; tx += TILE) {
-            const roll = rand();
-            const tileId = roll < 0.12 ? 1 : roll > 0.91 ? 2 : roll > 0.82 ? 3 : 0;
-            drawGroundTile(tileId, tx, ty);
-          }
+          for (let tx = 0; tx < cw; tx += TILE) drawGroundTile(Math.floor(rand() * 4), tx, ty);
         }
 
         // Estradas em cruz com pequenas curvas: a praça liga-se às quatro saídas da aldeia.
@@ -273,18 +295,22 @@
           x: (city.cityCenterTile.x - cityRect.x) * TILE,
           y: (city.cityCenterTile.y - cityRect.y) * TILE
         };
-        const road = (x1, y1, x2, y2, width = 28) => {
-          const minX = Math.min(x1, x2), minY = Math.min(y1, y2);
-          const w = Math.abs(x2 - x1), h = Math.abs(y2 - y1);
-          ctx.fillStyle = "#8c704b";
-          if (w > h) ctx.fillRect(minX, y1 - width / 2 - 2, w, width + 4);
-          else ctx.fillRect(x1 - width / 2 - 2, minY, width + 4, h);
-          ctx.fillStyle = "#d0b477";
-          if (w > h) ctx.fillRect(minX, y1 - width / 2, w, width);
-          else ctx.fillRect(x1 - width / 2, minY, width, h);
-          ctx.fillStyle = "rgba(255,244,207,0.32)";
-          if (w > h) ctx.fillRect(minX, y1 - width / 2, w, 3);
-          else ctx.fillRect(x1 - width / 2, minY, 3, h);
+        const road = (x1, y1, x2, y2, width = 30) => {
+          // Trilhas com borda de terra escura, miolo ocre e textura pontilhada.
+          ctx.lineCap = "square";
+          ctx.lineJoin = "round";
+          ctx.strokeStyle = "#80603c"; ctx.lineWidth = width + 8;
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          ctx.strokeStyle = "#c39b5c"; ctx.lineWidth = width;
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          ctx.strokeStyle = "#d8b879"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(x1 - 2, y1 - 2); ctx.lineTo(x2 - 2, y2 - 2); ctx.stroke();
+          const steps = Math.max(8, Math.floor(Math.hypot(x2 - x1, y2 - y1) / 13));
+          for (let n = 0; n < steps; n++) {
+            const t = n / steps, px = x1 + (x2 - x1) * t, py = y1 + (y2 - y1) * t;
+            ctx.fillStyle = n % 2 ? "#b58b51" : "#d0aa6b";
+            ctx.fillRect(Math.round(px + (n % 3) * 3 - 4), Math.round(py + (n % 2) * 5 - 3), 3, 2);
+          }
         };
         const gatePoints = (this.gates || []).map(g => ({
           x: ((g.side === "left" ? cityRect.x : g.side === "right" ? cityRect.x + cityRect.w : g.along[0] + 1) - cityRect.x) * TILE,
