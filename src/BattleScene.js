@@ -106,43 +106,42 @@
         panels.lineStyle(3, 0x52745e, 1); panels.strokeRoundedRect(x, y, w, h, 8);
         panels.lineStyle(1, 0xe4c47e, 1); panels.strokeRoundedRect(x + 5, y + 5, w - 10, h - 10, 5);
       };
-      panel(345, 42, 300, 86);
-      panel(25, 318, 260, 72);
-      panel(490, 318, 300, 82);
-      panel(8, 407, 784, 120);
+      panel(28, 48, 310, 92);
+      panel(650, 264, 322, 112);
+      panel(18, 402, 964, 126);
 
       // Identificação do encontro.
       this.add.text(18, 12, this.isTrainerBattle ? "DUELO DE TREINADORES" : "ENCONTRO SELVAGEM", {
         fontFamily: "monospace", fontSize: "15px", color: "#203c3a", fontStyle: "bold",
         stroke: "#f7f0d9", strokeThickness: 3,
       }).setDepth(3);
-      this.add.text(16, 34, this.enemyMon.name + "  Nv " + this.enemyMon.level + "  ·  " + sp.type, { fontSize: "14px", color: "#cfd8ff" });
+      this.add.text(42, 66, this.enemyMon.name + "  Nv " + this.enemyMon.level + "  ·  " + sp.type, { fontFamily: "monospace", fontSize: "14px", color: "#fff3d6", fontStyle: "bold" }).setDepth(4);
 
       const enemyTex = this.enemyMon.textureKey;
       const enemySprite = this.add.image(580, 150, enemyTex).setScale(2.6);
       enemySprite.setData("homeX", 580); enemySprite.setData("homeY", 150);
       this.enemySprite = enemySprite;
 
-      this.enemyNameText = this.add.text(360, 60, "", { fontSize: "14px", color: "#fff", fontStyle: "bold" });
-      this.enemyHpBarBg = this.add.graphics();
-      this.enemyHpText = this.add.text(360, 104, "", { fontSize: "12px", color: "#fff" });
+      this.enemyNameText = this.add.text(48, 48, "", { fontFamily: "monospace", fontSize: "14px", color: "#f2cf83", fontStyle: "bold" }).setDepth(4);
+      this.enemyHpBarBg = this.add.graphics().setDepth(4);
+      this.enemyHpText = this.add.text(48, 112, "", { fontFamily: "monospace", fontSize: "11px", color: "#fff3d6" }).setDepth(4);
 
       const leadMon = this.playerMon;
       let playerTex = null, playerName = "";
       if (leadMon) { playerTex = leadMon.textureKey; playerName = leadMon.name; }
-      const playerSprite = this.add.image(200, 300, playerTex || "player").setScale(2.6);
+      const playerSprite = this.add.image(300, 300, playerTex || "player").setScale(2.8);
       if (playerTex) playerSprite.setFlipX(true);
-      playerSprite.setData("homeX", 200); playerSprite.setData("homeY", 300);
+      playerSprite.setData("homeX", 300); playerSprite.setData("homeY", 300);
       this.playerSprite = playerSprite;
 
-      this.playerNameText = this.add.text(40, 330, "", { fontSize: "15px", color: "#fff", fontStyle: "bold" });
-      this.playerHpBarBg = this.add.graphics();
-      this.playerHpText = this.add.text(40, 356, "", { fontSize: "12px", color: "#fff" });
+      this.playerNameText = this.add.text(670, 278, "", { fontFamily: "monospace", fontSize: "15px", color: "#f2cf83", fontStyle: "bold" }).setDepth(4);
+      this.playerHpBarBg = this.add.graphics().setDepth(4);
+      this.playerHpText = this.add.text(670, 340, "", { fontFamily: "monospace", fontSize: "11px", color: "#fff3d6" }).setDepth(4);
 
-      this.message = this.add.text(500, 330, "", {
-        fontSize: "15px", color: "#fff", backgroundColor: "rgba(0,0,0,0.55)",
-        padding: { x: 8, y: 6 }, wordWrap: { width: 280 },
-      });
+      this.message = this.add.text(38, 423, "", {
+        fontFamily: "monospace", fontSize: "14px", color: "#fff3d6",
+        padding: { x: 8, y: 6 }, wordWrap: { width: 450 },
+      }).setDepth(4);
 
       this.buttons = this.add.container(0, 0);
       this.menuButtons = [];
@@ -161,7 +160,7 @@
 
       // Barra de XP do jogador
       this.xpBarBg = this.add.graphics();
-      this.xpBarBg.fillStyle(0x222233, 1); this.xpBarBg.fillRect(360, 388, 420, 10);
+      this.xpBarBg.fillStyle(0x222233, 1); this.xpBarBg.fillRect(670, 365, 270, 8);
       this.refreshXpBar();
     }
 
@@ -171,7 +170,7 @@
       this.xpBarBg.fillStyle(0x222233, 1); this.xpBarBg.fillRect(360, 388, 420, 10);
       if (!m) return;
       const frac = Math.max(0, Math.min(1, m.xp / Math.max(1, m.xpNext)));
-      this.xpBarBg.fillStyle(0xffd166, 1); this.xpBarBg.fillRect(361, 389, 418 * frac, 8);
+      this.xpBarBg.fillStyle(0xffd166, 1); this.xpBarBg.fillRect(671, 366, 268 * frac, 6);
     }
 
     buildButtons() {
@@ -196,8 +195,8 @@
         ["🏃 Fugir", () => this.tryFlee()],
       ];
       menuDefs.forEach(([label, cb], i) => {
-        const x = 16 + (i % 2) * 150, y = 420 + Math.floor(i / 2) * 44;
-        this.menuButtons.push(mk(x, y, 140, 38, label, cb));
+        const x = 548 + (i % 2) * 210, y = 418 + Math.floor(i / 2) * 48;
+        this.menuButtons.push(mk(x, y, 198, 42, label, cb));
       });
 
       // submenu de movimentos
@@ -206,14 +205,14 @@
       const mon = this.playerMon;
       if (mon) {
         mon.moves.forEach((mv, i) => {
-          const x = 340 + (i % 2) * 160, y = 420 + Math.floor(i / 2) * 44;
+          const x = 548 + (i % 2) * 210, y = 418 + Math.floor(i / 2) * 48;
           const label = `${mv.name} (${mv.power})`;
-          const c = mk(x, y, 150, 38, label, () => this.chooseMove(i), this.movesBox);
+          const c = mk(x, y, 198, 42, label, () => this.chooseMove(i), this.movesBox);
           this.moveButtons.push(c);
         });
       }
       // botão voltar
-      mk(660, 464, 120, 38, "← Voltar", () => this.movesBox.setVisible(false), this.movesBox);
+      mk(758, 514, 180, 34, "← Voltar", () => this.movesBox.setVisible(false), this.movesBox);
       this.buttons.add(this.movesBox);
 
       // submenu de troca
@@ -222,11 +221,11 @@
       const party = root.GameState.party;
       party.forEach((m, i) => {
         if (m === this.playerMon) return;
-        const x = 340 + (i % 2) * 170, y = 420 + Math.floor(i / 2) * 44;
-        const c = mk(x, y, 160, 38, `${m.name} Nv${m.level} ❤${Math.ceil(m.hp)}`, () => this.doSwitch(m), this.switchBox);
+        const x = 548 + (i % 2) * 210, y = 418 + Math.floor(i / 2) * 48;
+        const c = mk(x, y, 198, 42, `${m.name} Nv${m.level} ❤${Math.ceil(m.hp)}`, () => this.doSwitch(m), this.switchBox);
         this.switchButtons.push(c);
       });
-      mk(660, 464, 120, 38, "← Voltar", () => this.switchBox.setVisible(false), this.switchBox);
+      mk(758, 514, 180, 34, "← Voltar", () => this.switchBox.setVisible(false), this.switchBox);
       this.buttons.add(this.switchBox);
 
       // submenu de itens
@@ -242,11 +241,11 @@
       ];
       itemDefs.forEach(([label, key], i) => {
         const count = inv[key] || 0;
-        const x = 340 + (i % 2) * 170, y = 420 + Math.floor(i / 2) * 44;
+        const x = 548 + (i % 2) * 210, y = 418 + Math.floor(i / 2) * 48;
         const c = mk(x, y, 160, 38, `${label} ×${count}`, () => this.useItem(key), this.itemsBox);
         this.itemButtons.push(c);
       });
-      mk(660, 464, 120, 38, "← Voltar", () => this.itemsBox.setVisible(false), this.itemsBox);
+      mk(758, 514, 180, 34, "← Voltar", () => this.itemsBox.setVisible(false), this.itemsBox);
       this.buttons.add(this.itemsBox);
     }
 
@@ -282,11 +281,11 @@
         const col = frac > 0.5 ? 0x51cf66 : frac > 0.25 ? 0xffd166 : 0xff6b6b;
         g.fillStyle(col, 1); g.fillRect(x, y, Math.max(0, w * frac), 8);
       };
-      bar(this.enemyHpBarBg, 360, 84, 170, e.maxHp ? e.hp / e.maxHp : 0);
+      bar(this.enemyHpBarBg, 48, 88, 220, e.maxHp ? e.hp / e.maxHp : 0);
       this.enemyNameText.setText(`${e.name}  Nv${e.level}`);
       this.enemyHpText.setText(`❤ ${Math.ceil(e.hp)}/${e.maxHp} · ${e.type}`);
       if (p) {
-        bar(this.playerHpBarBg, 40, 352, 170, p.maxHp ? p.hp / p.maxHp : 0);
+        bar(this.playerHpBarBg, 670, 316, 250, p.maxHp ? p.hp / p.maxHp : 0);
         this.playerNameText.setText(`${p.name}  Nv${p.level} · ${p.type}`);
         this.playerHpText.setText(`❤ ${Math.ceil(p.hp)}/${p.maxHp}  ·  XP ${Math.floor(p.xp)}/${p.xpNext}`);
       }
