@@ -1274,6 +1274,9 @@
       for (let i = 0; i < 110; i++) {
         const x = city.mapRect.x + 2 + Math.floor(random() * (city.mapRect.w - 4));
         const y = city.mapRect.y + 2 + Math.floor(random() * (city.mapRect.h - 4));
+        const edgeGrove = x < city.mapRect.x + 6 || x > city.mapRect.x + city.mapRect.w - 7
+          || y < city.mapRect.y + 5 || y > city.mapRect.y + city.mapRect.h - 6;
+        if (!edgeGrove) continue;
         if (reserved.some(p => Math.abs(x-p.x) < p.r && Math.abs(y-p.y) < p.r)) continue;
         if ((scene.gates || []).some(g => g.side === "top" || g.side === "bottom"
           ? Math.abs(x - (g.along[0] + 1)) < 3 && (y < city.mapRect.y + 4 || y > city.mapRect.y + city.mapRect.h - 4)
@@ -1285,7 +1288,6 @@
         const img = scene.add.image(p.x * TILE + 16, p.y * TILE + 16, "tree")
           .setDepth(5 + p.y / 1000).setScale(i % 5 === 0 ? 1.12 : 1);
         scene.physics.add.existing(img, true);
-        img.body.setSize(22, 18).setOffset(5, 28);
         scene.worldGroup.add(img);
       });
     }
