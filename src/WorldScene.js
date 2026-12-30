@@ -1004,8 +1004,14 @@
     const maxBand = (city.levelBand && city.levelBand.max) || 5;
     const cap = city.id <= 3 ? 2 : 3; // teto de estágio do ace conforme a cidade
     const first = g.teamDex[0];
-    const second = g.teamDex[1] || g.teamDex[0];
-    const seq = [first, second, second];
+    const second = g.teamDex[1] || first;
+    // O terceiro membro vem da tabela de encontros local quando ainda não foi
+    // definido no JSON do Guardião, mantendo o trio com espécies distintas.
+    const localSpecies = [...new Set((city.wildAreas || []).flatMap((area) =>
+      (area.spawns || []).map((spawn) => spawn.dexId)
+    ))];
+    const third = g.teamDex[2] || localSpecies.find((id) => id !== first && id !== second) || second;
+    const seq = [first, second, third];
     const stages = [1, 2, cap];
     const levels = [Math.max(2, maxBand - 2), Math.max(3, maxBand), maxBand + 2];
     return seq.map((dexId, i) => ({ dexId, stage: stages[i], level: levels[i] }));
