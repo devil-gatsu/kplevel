@@ -6,7 +6,7 @@
     constructor() { super("Boot"); }
     preload() {
       const D = root.MONSTER_DATA;
-      this.load.image("player", "assets/player.png");
+      this.load.spritesheet("player", "assets/player.svg", { frameWidth: 32, frameHeight: 48 });
       this.load.image("tree", "assets/tree.png");
       this.load.image("rock", "assets/rock.png");
       this.load.image("center", "assets/center.png");
@@ -44,6 +44,7 @@
     parent: "game",
     physics: { default: "arcade", gravity: { y: 0 } },
     scene: [BootScene, root.TitleScene, root.WorldScene, root.BattleScene, root.BookpScene, root.MarketScene],
+    pixelArt: true,
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   };
   new Phaser.Game(config);
