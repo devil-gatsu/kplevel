@@ -93,7 +93,8 @@
 
       // Jogador
       const { x, y } = this.citySpawn;
-      const playerTexture = this.textures.exists("gba_player") ? "gba_player" : "player";
+      this.playerTexture = this.textures.exists("gba_player") ? "gba_player" : "player";
+      const playerTexture = this.playerTexture;
       this.player = this.physics.add.sprite(x, y, playerTexture, 0);
       if (playerTexture === "gba_player") this.player.setScale(2);
       this.player.setCollideWorldBounds(true);
@@ -1110,12 +1111,12 @@
         this.playerFacing = Math.abs(vy) >= Math.abs(vx)
           ? (vy < 0 ? "up" : "down")
           : (vx < 0 ? "left" : "right");
-        if (playerTexture === "gba_player") this.player.setFlipX(this.playerFacing === "left");
+        if (this.playerTexture === "gba_player") this.player.setFlipX(this.playerFacing === "left");
         this.player.anims.play(`player-walk-${this.playerFacing}`, true);
       } else {
         this.player.setVelocity(0, 0);
         this.player.anims.stop();
-        if (playerTexture === "gba_player") {
+        if (this.playerTexture === "gba_player") {
           this.player.setFlipX(this.playerFacing === "left");
           this.player.setFrame(this.playerFacing === "down" ? 0 : this.playerFacing === "up" ? 3 : 6);
         } else {
