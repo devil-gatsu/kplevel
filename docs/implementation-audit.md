@@ -51,3 +51,11 @@ Atualizado em 2026-12-30. Esta lista é uma revisão estática do código e dos 
 ## Critério para declarar “pronto”
 
 Só marcar o projeto como pronto após uma rodada real de jogo no navegador cobrindo: início, exploração, cidades e gates, encontro, batalha, captura, evolução, Bookp/equipe/reserva, Market/itens, Centro de Cura, Guardiões/Selos, save/load, primordial/final e comportamento em resolução mobile/desktop.
+
+
+## Atualização visual do personagem — 2026-12-30
+
+- O personagem usa spritesheet próprio em SVG (12 frames: 4 orientações × 3 poses de caminhada), com arte de frente, costas, perfil esquerdo e perfil direito.
+- A exploração toca animação por direção, preserva a orientação ao parar e mantém movimento diagonal normalizado.
+- Corpo de colisão ajustado à região dos pés para reduzir colisões visuais com o cenário.
+- Alteração revisada estaticamente; a etapa de teste no navegador continua reservada para o fim do desenvolvimento.
