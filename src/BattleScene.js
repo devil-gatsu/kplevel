@@ -381,11 +381,8 @@
       }
 
       if (itemKey === "repelente") {
-        GS.inventory[itemKey] -= 1;
-        GS.repelSteps = (GS.repelSteps || 0) + 100;
-        this.showMessage("Repelente usado (vale fora da batalha).");
-        this.setBusy(true);
-        this.time.delayedCall(550, () => { this.setBusy(false); this.afterPlayerAction(true); });
+        this.showMessage("Repelente só pode ser usado fora da batalha.");
+        return;
       }
     }
 
