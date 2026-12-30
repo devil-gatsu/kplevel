@@ -121,27 +121,34 @@ energia evolui com mais facilidade — e de formas mais bonitas.
 únicos e **não evoluem**. Cada um já nasce em sua forma definitiva, como um
 pedaço vivo e singular da energia da Ruptura.
 
-## 8. Temporada 1: Era do Conhecimento
+## 8. Temporada 1: Era da Exploração
 
-A primeira temporada é de descoberta. Ainda não há um campeão definitivo: há
-perguntas.
+A primeira temporada é uma aventura de descoberta cotidiana. O protagonista é
+um treinador iniciante, sem profecia ou destino especial. Ele parte de Aldeia
+Primor para conhecer as dez regiões, capturar Elementais, duelar com treinadores,
+ganhar fragmentos, comprar suprimentos e conquistar os Selos Regionais.
 
-Todos querem capturar elementais, batalhar, vencer e subir no ranking — mas, na
-Era do Conhecimento, força sozinha não basta. O título máximo é o de **Líder
-Elemental**, concedido a quem demonstrar:
+Cada cidade tem um Líder Regional que representa a experiência e o estilo de
+batalha daquela região. Ao derrotá-lo, o jogador recebe um Selo. Com os dez
+Selos, ganha acesso ao **Torneio dos Dez Selos**, onde enfrenta treinadores de
+elite e o Campeão atual.
 
-- registro completo no Bookp;
-- uma equipe equilibrada entre as raças;
-- vitórias contra os Guardiões de cada região;
-- e, principalmente, **conhecimento real** sobre seus elementais.
+O objetivo da temporada é:
 
-Existem sete Guardiões — um para cada raça — e um trono vazio: o do **Líder
-Elemental Supremo**, o mais forte do mundo. Por enquanto, ninguém sentou nele.
+> **Explorar LukeLevel, montar sua equipe, conquistar os dez Selos e vencer o
+> Torneio dos Dez Selos para se tornar Campeão de LukeLevel.**
 
-O objetivo da Temporada 1 é simples de dizer e difícil de fazer:
+Completar o Bookp, evoluir todas as linhagens e encontrar os três Elementais
+únicos são objetivos opcionais de colecionador e exploração — não requisitos
+para concluir a história principal.
 
-> **Conhecer os 40 primeiros elementais de LukeLevel, montar sua equipe e
-> provar que você merece ser chamado de Líder Elemental.**
+A Temporada 1 não explica a origem dos Elementais nem resolve os mistérios da
+Ruptura. Esses assuntos ficam para versões futuras. O jogador pode ouvir rumores
+ou encontrar referências curiosas, mas nada disso deve bloquear a aventura ou
+ser necessário para entender seu final.
+
+A progressão detalhada das cidades, rotas, atalhos, missões e conteúdo opcional
+está em [campaign-season1.md](./campaign-season1.md).
 
 ---
 
@@ -251,16 +258,16 @@ Os três seres mais raros de LukeLevel. Não seguem uma frequência comum: cada 
 
 ---
 
-## 10. Mistérios para as próximas temporadas
+## 10. Ganchos discretos para versões futuras
 
-A Era do Conhecimento levanta perguntas que as próximas temporadas devem
-responder:
+A primeira temporada pode deixar pequenos rumores ou objetos estranhos como
+curiosidade, sem explicar sua origem nem torná-los objetivos da campanha:
 
-- O que aconteceu com o **Dr. Horg Trent** na noite da Ruptura?
-- Por que os fragmentos do núcleo continuam pulsando a cada eclipse?
-- O que é o **Coração Partido**, o lugar onde os Elementais primordiais nascem?
-- Existem elementais além dos 40 — nas profundezas do lago, nas cavernas sem sol
-  e nos céus acima das nuvens?
-- Quem será o primeiro **Líder Elemental Supremo** de LukeLevel?
+- Histórias contraditórias sobre a noite da Ruptura.
+- Fragmentos incomuns vistos em trilhas distantes.
+- Relatos de espécies que ainda não aparecem no Bookp.
+- Um instituto antigo que o jogador pode avistar, mas não precisa explorar.
 
-> Temporada 1 é sobre conhecer. Batalhar é o caminho — entender é a meta.
+Esses detalhes são opcionais e devem permanecer sem resposta nesta versão.
+A Temporada 1 é sobre a jornada do treinador: explorar, capturar, batalhar,
+conquistar Selos e vencer o torneio.
