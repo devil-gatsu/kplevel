@@ -23,7 +23,7 @@ A história do mundo e o elenco dos **40 primeiros elementais** estão em
 
 ## Como jogar
 
-- **Mover:** setas/WASD (PC) ou d-pad virtual (celular). Gire o celular para paisagem.
+- **Mover:** setas/WASD (PC) ou d-pad virtual (celular), com animações direcionais de frente, costas, esquerda e direita, além de caminhada em 8 direções. Gire o celular para paisagem.
 - **Batalhar:** encoste em um monstro selvagem que perambula pelo mapa.
   - `1`/`LUTAR` — escolha um golpe (veja tipo, poder e precisão; a batalha avisa quando o golpe é super eficaz ou pouco eficaz)
   - `2`/`ORBE` — lançar a Orbe Mítica: enfraquecer o alvo aumenta a chance de captura
