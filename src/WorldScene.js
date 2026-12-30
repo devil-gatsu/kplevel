@@ -85,10 +85,22 @@
 
       // Jogador
       const { x, y } = this.citySpawn;
-      this.player = this.physics.add.sprite(x, y, "player");
+      this.player = this.physics.add.sprite(x, y, "player", 0);
       this.player.setCollideWorldBounds(true);
+      // Corpo de colisão concentrado nos pés, como nos RPGs top-down de GBA.
+      this.player.setSize(18, 18).setOffset(7, 29);
       this.player.setDepth(10);
       this.player.setData("isPlayer", true);
+      this.playerFacing = "down";
+      const playerDirections = ["down", "up", "left", "right"];
+      playerDirections.forEach((direction, row) => {
+        this.anims.create({
+          key: `player-walk-${direction}`,
+          frames: this.anims.generateFrameNumbers("player", { start: row * 3, end: row * 3 + 2 }),
+          frameRate: 9,
+          repeat: -1,
+        });
+      });
       this.physics.add.collider(this.player, this.worldGroup);
 
       // HUD
@@ -962,13 +974,23 @@
         if (!vx) vx = touchInput.x;
         if (!vy) vy = touchInput.y;
       }
-      if (vx || vy) {
+
+      // Movimento livre em 8 direções, com sprite orientado para a direção dominante.
+      // Cada sentido tem arte própria (frente, costas, perfil esquerdo e direito).
+      const moving = vx !== 0 || vy !== 0;
+      if (moving) {
         const len = Math.hypot(vx, vy);
         const speed = 175;
         this.player.setVelocity((vx / len) * speed, (vy / len) * speed);
-        this.player.flipX = vx < 0;
+        this.playerFacing = Math.abs(vy) >= Math.abs(vx)
+          ? (vy < 0 ? "up" : "down")
+          : (vx < 0 ? "left" : "right");
+        this.player.anims.play(`player-walk-${this.playerFacing}`, true);
       } else {
         this.player.setVelocity(0, 0);
+        this.player.anims.stop();
+        const facingRow = { down: 0, up: 1, left: 2, right: 3 }[this.playerFacing || "down"];
+        this.player.setFrame(facingRow * 3); // pose parada conserva a última orientação
       }
 
       // interação (E / Enter / Espaço)
