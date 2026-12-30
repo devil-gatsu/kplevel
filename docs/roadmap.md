@@ -27,6 +27,10 @@
 ## 3. Trabalho de implementação ainda pendente
 
 ### Campanha e mundo
+- Incorporar a nova estrutura narrativa da Temporada 1: protagonista treinador comum, dez Selos, Torneio dos Dez Selos como final; lore dos Elementais/Ruptura fica discreta e não obrigatória.
+- Implementar rede de rotas com progressão sugerida, atalhos e exploração opcional conforme docs/campaign-season1.md; não exigir Bookp completo, evoluções totais ou captura dos três únicos para concluir campanha.
+- Criar duelos opcionais, NPCs locais, itens escondidos e missões curtas que recompensem exploração sem tornar a rota principal linear.
+- Definir o Torneio dos Dez Selos e o Campeão como conclusão da Temporada 1.
 - Criar acesso jogável às zonas especiais reais do mapa (Coração Partido e Picos da Tempestade); hoje os encontros estão ligados a altares em cidades-tema.
 - Conferir a ligação entre o mapa de rotas definido no JSON e o caminho de progressão desejado, incluindo rota até Pedrânia e todas as cidades.
 - Revisar posicionamento de edifícios, portas, NPCs, placas, altares e áreas de spawn para evitar bloqueios/overlap no layout.
