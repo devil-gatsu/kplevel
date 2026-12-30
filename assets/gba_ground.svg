@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="16" viewBox="0 0 256 16" shape-rendering="crispEdges">
+<rect width="256" height="16" fill="#4c9845"/>
+<!-- 0 grass -->
+<g transform="translate(0 0)"><rect width="16" height="16" fill="#4b9144"/><path d="M2 3h2v2H2zm8 1h2v2h-2zM5 10h2v2H5zm7 3h3v1h-3z" fill="#367b39"/><path d="M1 12h2v2H1zm8-8h1v2H9z" fill="#72b65b"/></g>
+<!-- 1 grass shadow -->
+<g transform="translate(16 0)"><rect width="16" height="16" fill="#43863e"/><path d="M3 2h3v2H3zm8 4h2v2h-2zM5 12h2v2H5z" fill="#2e7138"/><path d="M1 7h2v2H1zm12 6h2v2h-2z" fill="#64a950"/></g>
+<!-- 2 grass bright -->
+<g transform="translate(32 0)"><rect width="16" height="16" fill="#559b49"/><path d="M2 4h2v2H2zm8 0h3v2h-3zM6 11h2v2H6z" fill="#397d39"/><path d="M12 9h2v2h-2zM2 13h2v1H2z" fill="#8bc56a"/></g>
+<!-- 3 flower grass -->
+<g transform="translate(48 0)"><rect width="16" height="16" fill="#4b9144"/><path d="M3 3h2v2H3zm9 8h2v2h-2z" fill="#397d39"/><path d="M8 6h2v2H8z" fill="#f2d67b"/><path d="M7 7h4v1H7z" fill="#fff0b0"/></g>
+<!-- 4 tall grass left -->
+<g transform="translate(64 0)"><rect width="16" height="16" fill="#397d39"/><path d="M1 16V5h2v11zm4 0V2h2v14zm4 0V7h2v9zm4 0V3h2v13z" fill="#62ad4e"/><path d="M1 7h4v2H1zm4-3h4v2H5zm4 5h4v2H9z" fill="#347538"/></g>
+<!-- 5 tall grass right -->
+<g transform="translate(80 0)"><rect width="16" height="16" fill="#347538"/><path d="M0 16V8h2v8zm4 0V4h2v12zm4 0V1h2v15zm4 0V6h2v10z" fill="#75b95a"/><path d="M0 9h4v2H0zm4-4h4v2H4zm4 3h4v2H8z" fill="#2d6b35"/></g>
+<!-- 6 tall grass flowers -->
+<g transform="translate(96 0)"><rect width="16" height="16" fill="#397d39"/><path d="M2 16V4h2v12zm5 0V2h2v14zm5 0V6h2v10z" fill="#69b354"/><path d="M2 4h2v2H2zm5-2h2v2H7zm5 4h2v2h-2z" fill="#f0d779"/></g>
+<!-- 7 grass edge -->
+<g transform="translate(112 0)"><rect width="16" height="16" fill="#4b9144"/><path d="M0 0h16v3H0zM0 3h2v4H0zm14 0h2v4h-2z" fill="#2e7138"/><path d="M3 4h10v2H3z" fill="#6cae51"/></g>
+<!-- 8 path -->
+<g transform="translate(128 0)"><rect width="16" height="16" fill="#c9a86d"/><path d="M1 3h3v2H1zm9 1h2v2h-2zM5 11h3v2H5zm8 2h3v2h-3z" fill="#a88953"/><path d="M2 8h2v2H2zm8-6h2v1h-2z" fill="#e2c78c"/></g>
+<!-- 9 path shadow -->
+<g transform="translate(144 0)"><rect width="16" height="16" fill="#b9975e"/><path d="M0 0h16v2H0zM0 14h16v2H0z" fill="#967344"/><path d="M3 5h3v2H3zm8 4h3v2h-3z" fill="#d8bb80"/></g>
+<!-- 10 path bright -->
+<g transform="translate(160 0)"><rect width="16" height="16" fill="#d3b77f"/><path d="M2 4h3v2H2zm8 7h3v2h-3z" fill="#b18e58"/><path d="M6 2h2v2H6zm7 2h2v2h-2z" fill="#ead5a3"/></g>
+<!-- 11 path grass edge -->
+<g transform="translate(176 0)"><rect width="16" height="16" fill="#c9a86d"/><path d="M0 0h16v2H0zM0 0v16h2V0z" fill="#4b9144"/><path d="M3 5h3v2H3zm8 6h3v2h-3z" fill="#a88953"/></g>
+<!-- 12 water -->
+<g transform="translate(192 0)"><rect width="16" height="16" fill="#438fc0"/><path d="M1 3h7v2H1zm7 7h7v2H8z" fill="#a3dce0"/><path d="M4 7h8v1H4z" fill="#2e6fa5"/></g>
+<!-- 13 water edge -->
+<g transform="translate(208 0)"><rect width="16" height="16" fill="#438fc0"/><path d="M0 0h16v3H0z" fill="#e0d39a"/><path d="M1 5h8v2H1z" fill="#a3dce0"/><path d="M7 11h8v2H7z" fill="#2e6fa5"/></g>
+<!-- 14 stone -->
+<g transform="translate(224 0)"><rect width="16" height="16" fill="#b9b5a6"/><path d="M0 0h16v1H0zM0 8h16v1H0zM7 0v8M3 9v7M12 9v7" stroke="#8c887c" stroke-width="1"/><path d="M2 2h3v2H2zm8 8h3v2h-3z" fill="#d9d3bf"/></g>
+<!-- 15 forest floor -->
+<g transform="translate(240 0)"><rect width="16" height="16" fill="#426f3e"/><path d="M2 2h3v2H2zm8 4h4v2h-4zM4 11h3v2H4z" fill="#8b6c43"/><path d="M7 4h2v2H7zM12 13h2v2h-2z" fill="#a0b45e"/></g>
+</svg>
