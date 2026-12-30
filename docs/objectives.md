@@ -1,8 +1,6 @@
 # Objetivos do Jogo — Temporada 1: Era do Conhecimento
 
-> Explorar um LukeLevel grande e vivo, visitar suas 10 cidades, entrar no mato e
-> nas florestas para encontrar elementais, capturá-los, evoluí-los e se tornar
-> o **Líder Elemental** mais forte do mundo.
+> Explorar LukeLevel livremente, capturar Elementais, duelar com treinadores, ganhar fragmentos, comprar itens, conquistar os dez Selos e vencer o **Torneio dos Dez Selos** para se tornar Campeão de LukeLevel.
 
 Este documento define os objetivos de gameplay e a especificação do mapa para a
 próxima etapa de implementação. Os dados estruturados (cidades, prédios, áreas
@@ -23,10 +21,13 @@ de spawn e tabelas de encontro) ficam em [`map-season1.json`](./map-season1.json
 5. **Evoluir e registrar:** ganhar XP, evoluir para os estágios 2 e final e
    completar a ficha no **Bookp**.
 6. **Desafiar o Guardião da cidade** e conquistar o **Selo da Cidade**.
-7. Repetir nas 10 cidades até desbloquear os encontros primordiais e disputar o
-   título de **Líder Elemental**.
+7. Explorar as regiões na ordem recomendada ou por atalhos, conquistar os dez Selos e disputar o Torneio dos Dez Selos.
 
 ## 2. Objetivos de campanha
+
+A campanha narrativa e a rede de progressão foram detalhadas em [campaign-season1.md](./campaign-season1.md). O jogador não precisa completar o Bookp, evoluir todas as espécies ou capturar os três Elementais únicos para terminar a história. Esses são objetivos opcionais de exploração e coleção.
+
+
 
 ### Obrigatórios (história principal)
 
@@ -35,10 +36,10 @@ de spawn e tabelas de encontro) ficam em [`map-season1.json`](./map-season1.json
 | 1 | Chegar à Aldeia Primor e conhecer o básico | Falar com a NPC inicial, aprender a mover, abrir o Bookp e usar o Centro de Cura |
 | 2 | Visitar as 10 cidades | Entrar na praça de cada cidade (marca a visita no diário) |
 | 3 | Conquistar os 10 Selos | Derrotar o Guardião de cada cidade |
-| 4 | Completar o Bookp | Ver e capturar os **40 elementais** (37 linhagens + 3 únicos) |
-| 5 | Completar evoluções | Levar linhagens até a **forma final** (meta: 37/37) |
-| 6 | Encontrar os três únicos | Primiero (Coração Partido), Ternetura (Pedrânia) e Gliffu (Picos da Tempestade) |
-| 7 | Tornar-se Líder Elemental | Completar selos + Bookp e vencer o desafio final no Coração Partido |
+| 4 | Explorar e capturar espécies | Bookp completo é uma meta opcional de colecionador, não condição de final |
+| 5 | Evoluir Elementais | Evoluir as linhagens desejadas; completar todas é opcional |
+| 6 | Explorar zonas especiais | Primiero, Ternetura e Gliffu são encontros opcionais e não explicam a lore principal |
+| 7 | Tornar-se Campeão de LukeLevel | Conquistar os 10 Selos e vencer o Torneio dos Dez Selos |
 
 ### Opcionais / conhecimento
 
@@ -51,8 +52,7 @@ de spawn e tabelas de encontro) ficam em [`map-season1.json`](./map-season1.json
 
 - **Tamanho-alvo:** 256 × 192 tiles (32 px cada) — cerca de 6× o mapa atual.
 - **Estrutura:** 10 cidades ligadas por rotas (caminhos, pontes, praias e
-  atalhos), com uma área especial no centro (Coração Partido) e zonas únicas
-  nos extremos (Picos da Tempestade ao norte, Campo de Pedras a sudeste).
+  atalhos), com zonas opcionais (Coração Partido, Picos da Tempestade, Campo de Pedras e Clareira dos Ecos), sem torná-las parte obrigatória da rota principal.
 - **Viagem entre cidades:** acontece nos **pontos-limite** do mapa/áreas —
   placas e portões sinalizados nas bordas entre regiões; ao cruzar o ponto-limite,
   o jogador transita para a próxima área/cidade.
@@ -154,7 +154,11 @@ novas e cumprir missões.
   - **Dracorim selvagem:** muito raro nos picos (peso 1) — o normal é recebê-lo
     como companheiro inicial em Primor.
 
-## 7. Implementação em fases
+## 7. Campanha, rotas e exploração livre
+
+Consulte [campaign-season1.md](./campaign-season1.md) para premissa, ordem sugerida, conexões principais e secundárias, acesso antecipado a regiões difíceis, conteúdo opcional, missões, economia e final no Torneio dos Dez Selos. A rota sugerida é uma curva de dificuldade, não uma sequência rígida: o jogador deve poder revisitar áreas e descobrir atalhos. A campanha principal não exige Bookp completo nem captura dos três únicos.
+
+## 8. Implementação em fases
 
 | Fase | Entrega |
 |---|---|
@@ -162,7 +166,7 @@ novas e cumprir missões.
 | **2 — Campanha** | Guardiões e Selos nas 10 cidades; missões de NPC; economia de fragmentos e itens; salvamento no navegador |
 | **3 — Evoluções e finais** | Evolução por nível/vínculo usando os sprites _2 e _3 já gerados; encontros únicos no Coração Partido, Picos e Campo de Pedras; expansão dos prédios e áreas exploráveis |
 
-## 8. Critérios de aceite (roteiro de teste manual)
+## 9. Critérios de aceite (roteiro de teste manual)
 
 - [ ] Consigo andar de Primor até Lagoa Serena sem ficar preso em colisões
 - [ ] Cada cidade tem casa(s), Centro de Cura funcional e Market abrindo a loja
