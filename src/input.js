@@ -31,7 +31,7 @@
 
   function buildDpad() {
     const isTouch = ("ontouchstart" in window) || navigator.maxTouchPoints > 0;
-    if (!isTouch) return; // só mostra o d-pad em dispositivos com toque
+    if (!isTouch || document.getElementById("touch-controls")) return; // não duplica controles ao trocar de cena
 
     const wrap = document.createElement("div");
     wrap.id = "touch-controls";
