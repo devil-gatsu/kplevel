@@ -62,9 +62,9 @@
      "type": "tall_grass",
      "rect": {
       "x": 34,
-      "y": 160,
+      "y": 155,
       "w": 30,
-      "h": 18
+      "h": 12
      },
      "spawns": [
       {
@@ -164,10 +164,10 @@
      "name": "Brejo e Margens do Lago",
      "type": "tall_grass",
      "rect": {
-      "x": 160,
-      "y": 132,
+      "x": 128,
+      "y": 155,
       "w": 34,
-      "h": 30
+      "h": 12
      },
      "spawns": [
       {
@@ -252,7 +252,7 @@
       "x": 198,
       "y": 104,
       "w": 30,
-      "h": 14
+      "h": 9
      },
      "spawns": [
       {
@@ -285,10 +285,10 @@
      "name": "Margem Oeste do Lago",
      "type": "tall_grass",
      "rect": {
-      "x": 172,
+      "x": 198,
       "y": 88,
       "w": 24,
-      "h": 20
+      "h": 16
      },
      "spawns": [
       {
@@ -361,7 +361,7 @@
       "x": 128,
       "y": 70,
       "w": 40,
-      "h": 18
+      "h": 11
      },
      "spawns": [
       {
@@ -469,7 +469,7 @@
      "rect": {
       "x": 228,
       "y": 34,
-      "w": 20,
+      "w": 14,
       "h": 14
      },
      "spawns": [
@@ -652,7 +652,7 @@
       "x": 6,
       "y": 38,
       "w": 26,
-      "h": 12
+      "h": 11
      },
      "spawns": [
       {
@@ -770,7 +770,7 @@
      "name": "Clareira dos Ecos",
      "type": "tall_grass",
      "rect": {
-      "x": 54,
+      "x": 28,
       "y": 88,
       "w": 22,
       "h": 16
@@ -838,9 +838,9 @@
      "type": "forest_floor",
      "rect": {
       "x": 6,
-      "y": 158,
+      "y": 155,
       "w": 36,
-      "h": 20
+      "h": 12
      },
      "spawns": [
       {
@@ -1026,7 +1026,6 @@
   },
   {
    "fromId": 8,
-   "toId": null,
    "fromName": "Vila Crepúsculo",
    "toName": "Coração Partido"
   }
