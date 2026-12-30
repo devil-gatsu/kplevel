@@ -167,7 +167,7 @@
     refreshXpBar() {
       const m = this.playerMon;
       this.xpBarBg.clear();
-      this.xpBarBg.fillStyle(0x222233, 1); this.xpBarBg.fillRect(360, 388, 420, 10);
+      this.xpBarBg.fillStyle(0x222233, 1); this.xpBarBg.fillRect(670, 365, 270, 8);
       if (!m) return;
       const frac = Math.max(0, Math.min(1, m.xp / Math.max(1, m.xpNext)));
       this.xpBarBg.fillStyle(0xffd166, 1); this.xpBarBg.fillRect(671, 366, 268 * frac, 6);
