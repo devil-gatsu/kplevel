@@ -73,31 +73,40 @@
       const D = root.MONSTER_DATA;
       const sp = D.resolveSpecies(this.enemyMon.dexId);
       root.GameState.seen.add(this.enemyMon.dexId);
-      this.cameras.main.setBackgroundColor("#9bc9c2");
+      this.cameras.main.setBackgroundColor("#83b7d2");
 
-      // Arena em camadas: céu, morros distantes, campo e plataformas de combate.
+      // Campo em estética GBA: céu em faixas de cor, horizonte baixo e terreno
+      // construído em blocos nítidos, sem gradientes vetoriais modernos.
       const arena = this.add.graphics().setDepth(0);
-      arena.fillGradientStyle(0x83b9d0, 0xa9d5d0, 0xe6d7a5, 0xc8d59a, 1);
-      arena.fillRect(0, 0, 1000, 540);
-      arena.fillStyle(0xf4dfa0, 0.8); arena.fillCircle(820, 92, 42);
-      arena.fillStyle(0x8eaa91, 1);
-      arena.fillTriangle(0, 265, 160, 145, 330, 265);
-      arena.fillTriangle(220, 270, 470, 125, 730, 270);
-      arena.fillTriangle(630, 270, 835, 165, 1040, 270);
-      arena.fillStyle(0x729875, 1); arena.fillRect(0, 245, 1000, 295);
-      arena.fillStyle(0x5c8a63, 1); arena.fillRect(0, 310, 1000, 230);
-      arena.fillStyle(0x47734f, 1);
-      for (let i = 0; i < 34; i++) {
-        const x = (i * 83) % 1000, y = 325 + ((i * 47) % 190);
-        arena.fillRect(x, y, 9, 3); arena.fillRect(x + 4, y - 3, 3, 3);
+      arena.fillStyle(0x83b7d2, 1); arena.fillRect(0, 0, 1000, 540);
+      arena.fillStyle(0xa5c9d0, 1); arena.fillRect(0, 170, 1000, 90);
+      arena.fillStyle(0x739a70, 1);
+      arena.fillTriangle(0, 250, 150, 176, 320, 250);
+      arena.fillTriangle(240, 250, 480, 155, 760, 250);
+      arena.fillTriangle(650, 250, 850, 180, 1040, 250);
+      arena.fillStyle(0x5f8c55, 1); arena.fillRect(0, 246, 1000, 294);
+      arena.fillStyle(0x4c7c49, 1); arena.fillRect(0, 300, 1000, 240);
+      // Fileiras de pixels simulam a textura do gramado do cenário GBA.
+      for (let y = 310; y < 540; y += 16) {
+        for (let x = ((y / 16) % 2) * 8; x < 1000; x += 32) {
+          arena.fillStyle(((x + y) / 8) % 3 ? 0x56864d : 0x3f7043, 1);
+          arena.fillRect(x, y, 8, 3);
+        }
       }
-      // Plataformas com sombra e borda clara.
-      arena.fillStyle(0x385e49, 0.28); arena.fillEllipse(590, 230, 270, 64);
-      arena.fillStyle(0xb4c58d, 1); arena.fillEllipse(590, 215, 250, 58);
-      arena.lineStyle(4, 0x66865c, 1); arena.strokeEllipse(590, 215, 250, 58);
-      arena.fillStyle(0x385e49, 0.28); arena.fillEllipse(205, 385, 300, 66);
-      arena.fillStyle(0xb4c58d, 1); arena.fillEllipse(205, 370, 278, 60);
-      arena.lineStyle(4, 0x66865c, 1); arena.strokeEllipse(205, 370, 278, 60);
+      // As plataformas usam os próprios recortes de terreno do FireRed.
+      // Mantemos os Elementais originais em primeiro plano.
+      if (this.textures.exists("gba_battle_tall_grass")) {
+        this.add.image(580, 205, "gba_battle_tall_grass").setScale(3.1).setDepth(1);
+      } else {
+        arena.fillStyle(0x9bb879, 1); arena.fillEllipse(590, 215, 250, 58);
+        arena.lineStyle(3, 0x52784b, 1); arena.strokeEllipse(590, 215, 250, 58);
+      }
+      if (this.textures.exists("gba_battle_grass")) {
+        this.add.image(205, 360, "gba_battle_grass").setScale(3.3).setDepth(1);
+      } else {
+        arena.fillStyle(0x9bb879, 1); arena.fillEllipse(205, 370, 278, 60);
+        arena.lineStyle(3, 0x52784b, 1); arena.strokeEllipse(205, 370, 278, 60);
+      }
 
       // Molduras dos painéis de estado e da caixa de diálogo.
       const panels = this.add.graphics().setDepth(0);
