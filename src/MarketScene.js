@@ -62,14 +62,19 @@
       this.rows.forEach((r) => {
         const owned = GS.inventory[r.item.invKey] || 0;
         r.ownedText.setText(`em estoque: ${owned}`);
+        const cityAllows = !r.item.advanced || [4, 5, 10].includes(this.cityId);
         const afford = GS.fragments >= r.item.price;
-        r.btnText.setText(afford ? "COMPRAR" : "SEM ◆");
-        r.btnText.setAlpha(afford ? 1 : 0.45);
+        r.btnText.setText(!cityAllows ? "INDISPONÍVEL" : afford ? "COMPRAR" : "SEM ◆");
+        r.btnText.setAlpha(cityAllows && afford ? 1 : 0.45);
       });
     }
 
     buy(item, bg, btnText) {
       const GS = root.GameState;
+      if (item.advanced && ![4, 5, 10].includes(this.cityId)) {
+        this.msgText.setText("A Orbe Aprimorada só está disponível em Brasa Viva, Vale da Aurora e Pedrânia.");
+        return;
+      }
       if (GS.buyItem(item.id)) {
         this.msgText.setText(`✅ Você comprou ${item.name}! ◆ ${GS.fragments} restantes.`);
       } else {
