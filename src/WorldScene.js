@@ -121,11 +121,13 @@
       this.hudFrag = this.add.text(10, 60, "", hudStyle).setScrollFactor(0).setDepth(1000);
       this.hudBookp = this.add.text(10, 86, "", hudStyle).setScrollFactor(0).setDepth(1000);
       this.hudDir = this.add.text(10, 112, "", hudStyle).setScrollFactor(0).setDepth(1000);
-      this.refreshHud();
-      markBoot("HUD criado");
 
       const hintStyle = { fontSize: "13px", color: "#fff", backgroundColor: "rgba(0,0,0,0.55)", padding: { x: 6, y: 3 }, align: "center" };
       this.hint = this.add.text(8, this.scale.height - 34, "", hintStyle).setScrollFactor(0).setDepth(1000);
+
+      // Só atualiza o HUD depois que todos os textos, inclusive a dica, existem.
+      this.refreshHud();
+      markBoot("HUD e dica criados");
 
       this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
       this.cameras.main.setZoom(this.interior ? 1.5 : 1.15);
