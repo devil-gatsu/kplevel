@@ -112,18 +112,26 @@
       this.physics.add.collider(this.player, this.worldGroup);
       markBoot("jogador e colisões criados");
 
-      // HUD
+      // HUD em painel de aventura: hierarquia clara sem cobrir o centro da praça.
       this.leadMon = GS().lead();
       this.updateHud();
-      const hudStyle = { fontSize: "14px", color: "#fff", fontStyle: "bold", backgroundColor: "rgba(0,0,0,0.55)", padding: { x: 6, y: 3 } };
-      this.hudCity = this.add.text(10, 8, "", hudStyle).setScrollFactor(0).setDepth(1000);
-      this.hudLead = this.add.text(10, 34, "", hudStyle).setScrollFactor(0).setDepth(1000);
-      this.hudFrag = this.add.text(10, 60, "", hudStyle).setScrollFactor(0).setDepth(1000);
-      this.hudBookp = this.add.text(10, 86, "", hudStyle).setScrollFactor(0).setDepth(1000);
-      this.hudDir = this.add.text(10, 112, "", hudStyle).setScrollFactor(0).setDepth(1000);
+      const hudFrame = this.add.graphics().setScrollFactor(0).setDepth(990);
+      hudFrame.fillStyle(0x182b32, 0.94); hudFrame.fillRoundedRect(12, 12, 330, 126, 8);
+      hudFrame.lineStyle(3, 0x354f4a, 1); hudFrame.strokeRoundedRect(12, 12, 330, 126, 8);
+      hudFrame.lineStyle(1, 0xd8b66e, 0.95); hudFrame.strokeRoundedRect(17, 17, 320, 116, 5);
+      hudFrame.fillStyle(0xd8b66e, 1); hudFrame.fillRect(25, 25, 5, 98);
+      const hudStyle = { fontFamily: "monospace", fontSize: "13px", color: "#f7f0d9", fontStyle: "bold", padding: { x: 2, y: 2 } };
+      this.hudCity = this.add.text(39, 22, "", { ...hudStyle, fontSize: "15px", color: "#f2cf83" }).setScrollFactor(0).setDepth(1000);
+      this.hudLead = this.add.text(39, 49, "", hudStyle).setScrollFactor(0).setDepth(1000);
+      this.hudFrag = this.add.text(39, 72, "", hudStyle).setScrollFactor(0).setDepth(1000);
+      this.hudBookp = this.add.text(39, 95, "", hudStyle).setScrollFactor(0).setDepth(1000);
+      this.hudDir = this.add.text(39, 116, "", { ...hudStyle, fontSize: "10px", color: "#b9d2c4" }).setScrollFactor(0).setDepth(1000);
 
-      const hintStyle = { fontSize: "13px", color: "#fff", backgroundColor: "rgba(0,0,0,0.55)", padding: { x: 6, y: 3 }, align: "center" };
-      this.hint = this.add.text(8, this.scale.height - 34, "", hintStyle).setScrollFactor(0).setDepth(1000);
+      const hintFrame = this.add.graphics().setScrollFactor(0).setDepth(990);
+      hintFrame.fillStyle(0x182b32, 0.92); hintFrame.fillRoundedRect(220, this.scale.height - 43, 560, 30, 6);
+      hintFrame.lineStyle(2, 0xd8b66e, 0.9); hintFrame.strokeRoundedRect(220, this.scale.height - 43, 560, 30, 6);
+      const hintStyle = { fontFamily: "monospace", fontSize: "12px", color: "#fff3d6", align: "center" };
+      this.hint = this.add.text(this.scale.width / 2, this.scale.height - 28, "", hintStyle).setOrigin(0.5).setScrollFactor(0).setDepth(1000);
 
       // Só atualiza o HUD depois que todos os textos, inclusive a dica, existem.
       this.refreshHud();
