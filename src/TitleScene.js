@@ -1,67 +1,93 @@
-// Tela inicial — identidade visual da Temporada 1: Era da Exploração.
+// Tela inicial — aventura em pixel art, inspirada na composição dos RPGs portáteis clássicos.
 class TitleScene extends Phaser.Scene {
   constructor() { super("Title"); }
 
   create() {
     const W = this.scale.width, H = this.scale.height;
-    const cx = W / 2, cy = H / 2;
-    this.cameras.main.setBackgroundColor("#10101c");
+    const cx = W / 2;
+    this.cameras.main.setBackgroundColor("#8ec8d0");
 
-    const bg = this.add.graphics();
-    bg.fillGradientStyle(0x10101c, 0x10101c, 0x252342, 0x15152a, 1);
-    bg.fillRect(0, 0, W, H);
-    // Horizonte e silhuetas da aventura: colinas, cidade e trilha.
-    bg.fillStyle(0x1b2c35, 1);
-    bg.fillTriangle(0, H * .72, W * .32, H * .42, W * .58, H * .72);
-    bg.fillTriangle(W * .38, H * .72, W * .72, H * .35, W, H * .72);
-    bg.fillStyle(0x203c32, 1); bg.fillRect(0, H * .72, W, H * .28);
-    bg.fillStyle(0xc9a85f, 1);
-    bg.fillRect(W * .43, H * .72, W * .14, H * .28);
-    bg.fillRect(W * .48, H * .62, W * .04, H * .12);
-    // pequenas casas na linha do horizonte
-    [[.15,.65],[.23,.68],[.78,.65],[.86,.68]].forEach(([x,y],i) => {
-      bg.fillStyle(i % 2 ? 0x7a5a36 : 0x8b4638, 1);
-      bg.fillRect(W*x, H*y, 34, 25);
-      bg.fillTriangle(W*x-4,H*y,W*x+17,H*y-18,W*x+38,H*y);
-      bg.fillStyle(0xffd166, 1); bg.fillRect(W*x+8,H*y+8,6,7);
+    const sky = this.add.graphics();
+    sky.fillGradientStyle(0x78b7ce, 0xb4d8d0, 0xe6d6a0, 0xf0dfaa, 1);
+    sky.fillRect(0, 0, W, H);
+    // Sol, nuvens em blocos e colinas em planos de profundidade.
+    sky.fillStyle(0xffe6a2, 1); sky.fillCircle(790, 105, 48);
+    sky.fillStyle(0xfff1c5, 0.45); sky.fillCircle(790, 105, 62);
+    [[120,90,1],[350,145,.75],[620,70,.8]].forEach(([x,y,s]) => {
+      sky.fillStyle(0xf7f3df, .9);
+      sky.fillRect(x, y, 72*s, 13*s); sky.fillRect(x+15*s, y-12*s, 40*s, 24*s);
+      sky.fillRect(x+48*s, y-5*s, 34*s, 18*s);
+    });
+    sky.fillStyle(0x8aa99a, 1);
+    sky.fillTriangle(0, 330, 180, 185, 390, 330);
+    sky.fillTriangle(270, 330, 570, 160, 850, 330);
+    sky.fillTriangle(690, 330, 890, 205, 1100, 330);
+    sky.fillStyle(0x6f9b75, 1);
+    sky.fillTriangle(0, 385, 250, 250, 510, 385);
+    sky.fillTriangle(430, 390, 760, 245, 1080, 390);
+    sky.fillStyle(0x56845f, 1); sky.fillRect(0, 330, W, H-330);
+    sky.fillStyle(0x47754f, 1); sky.fillRect(0, 400, W, H-400);
+    // Caminho sinuoso e clareira central.
+    sky.fillStyle(0xb99a63, 1);
+    sky.fillTriangle(410, H, 590, H, 540, 340);
+    sky.fillTriangle(450, 440, 550, 440, 620, 340);
+    sky.fillStyle(0xd8bd83, 1);
+    sky.fillTriangle(450, H, 475, H, 520, 350);
+    // Copas pixeladas em primeiro plano.
+    const tree = (x,y,s) => {
+      sky.fillStyle(0x594b39,1); sky.fillRect(x-5*s,y+15*s,10*s,28*s);
+      sky.fillStyle(0x315e42,1); sky.fillRect(x-23*s,y-2*s,46*s,24*s);
+      sky.fillStyle(0x477b4e,1); sky.fillRect(x-18*s,y-12*s,36*s,20*s);
+      sky.fillStyle(0x6e9b5b,1); sky.fillRect(x-10*s,y-10*s,14*s,6*s);
+      sky.fillStyle(0x244b3a,1); sky.fillRect(x-23*s,y+16*s,46*s,6*s);
+    };
+    tree(52,360,1.2); tree(150,420,1.35); tree(930,360,1.25); tree(1010,425,1.4);
+    // Aldeia ao fundo.
+    [[250,330,0xb75c4e],[690,320,0x5e8798],[770,345,0x9d744a]].forEach(([x,y,c]) => {
+      sky.fillStyle(0x51463e,1); sky.fillRect(x,y+18,56,40);
+      sky.fillStyle(c,1); sky.fillTriangle(x-8,y+20,x+28,y-12,x+64,y+20);
+      sky.fillStyle(0xe9d7aa,1); sky.fillRect(x+8,y+30,12,14); sky.fillRect(x+36,y+30,12,14);
+      sky.fillStyle(0x594535,1); sky.fillRect(x+23,y+39,12,19);
     });
 
-    const orb = this.add.graphics();
-    orb.fillStyle(0x9b5de5, .22); orb.fillCircle(cx, cy - 95, 100);
-    orb.fillStyle(0x4cc9f0, .12); orb.fillCircle(cx, cy - 95, 76);
-    const starter = this.add.image(cx, cy - 100, "el026_dracorim_1").setScale(1.45).setDepth(2);
-    this.tweens.add({ targets: starter, y: cy - 110, duration: 1100, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+    // Cartela central emoldurada, mantendo a paisagem visível.
+    const plate = this.add.graphics().setDepth(5);
+    plate.fillStyle(0x203c3a, .92); plate.fillRoundedRect(245, 32, 510, 230, 12);
+    plate.lineStyle(5, 0x4c6f58, 1); plate.strokeRoundedRect(245, 32, 510, 230, 12);
+    plate.lineStyle(2, 0xe4c47e, 1); plate.strokeRoundedRect(254, 41, 492, 212, 8);
+    plate.fillStyle(0xe4c47e, 1); plate.fillRect(270, 52, 460, 3);
+    const emblem = this.add.graphics().setDepth(6);
+    emblem.fillStyle(0xe4c47e, .2); emblem.fillCircle(cx, 105, 64);
+    emblem.lineStyle(3, 0xe4c47e, .8); emblem.strokeCircle(cx, 105, 57);
+    const starter = this.add.image(cx, 112, "el026_dracorim_1").setScale(1.18).setDepth(7);
+    this.tweens.add({ targets: starter, y: 104, duration: 1250, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+    this.add.text(cx, 176, "LUKELEVEL", {
+      fontFamily: "monospace", fontSize: "38px", color: "#f5d58e", fontStyle: "bold",
+      stroke: "#203c3a", strokeThickness: 6,
+    }).setOrigin(.5).setDepth(8);
+    this.add.text(cx, 218, "ERA DA EXPLORAÇÃO", {
+      fontFamily: "monospace", fontSize: "18px", color: "#f4eee0", fontStyle: "bold",
+      stroke: "#203c3a", strokeThickness: 4,
+    }).setOrigin(.5).setDepth(8);
 
-    this.add.text(cx, cy - 28, "LUKELEVEL", {
-      fontFamily: "monospace", fontSize: "38px", color: "#ffd166", fontStyle: "bold",
-      stroke: "#10101c", strokeThickness: 5,
-    }).setOrigin(.5).setDepth(3);
-    this.add.text(cx, cy + 13, "ERA DA EXPLORAÇÃO", {
-      fontFamily: "monospace", fontSize: "22px", color: "#ef476f", fontStyle: "bold",
-      stroke: "#10101c", strokeThickness: 3,
-    }).setOrigin(.5).setDepth(3);
-    this.add.text(cx, cy + 45, "10 cidades • Elementais • Duelo de treinadores • 10 Selos", {
-      fontFamily: "monospace", fontSize: "12px", color: "#e3e6f7",
-    }).setOrigin(.5).setDepth(3);
-
-    const panel = this.add.graphics().setDepth(3);
-    panel.fillStyle(0x101020, .78); panel.fillRoundedRect(cx - 220, cy + 72, 440, 54, 10);
-    panel.lineStyle(2, 0xffd166, .8); panel.strokeRoundedRect(cx - 220, cy + 72, 440, 54, 10);
-    const hint = this.add.text(cx, cy + 98, "ENTER / ESPAÇO — Iniciar jornada", {
-      fontFamily: "monospace", fontSize: "15px", color: "#ffffff", fontStyle: "bold",
-    }).setOrigin(.5).setDepth(4);
-    this.tweens.add({ targets: hint, alpha: .45, duration: 750, yoyo: true, repeat: -1 });
-
-    this.add.text(cx, H - 16, "Explore LukeLevel. Sua história começa em Aldeia Primor.", {
-      fontFamily: "monospace", fontSize: "10px", color: "#a6abc7",
-    }).setOrigin(.5).setDepth(3);
+    const prompt = this.add.graphics().setDepth(9);
+    prompt.fillStyle(0x203c3a, .95); prompt.fillRoundedRect(330, 285, 340, 48, 8);
+    prompt.lineStyle(3, 0xe4c47e, 1); prompt.strokeRoundedRect(330, 285, 340, 48, 8);
+    const hint = this.add.text(cx, 309, "ENTER / ESPAÇO  •  COMEÇAR", {
+      fontFamily: "monospace", fontSize: "15px", color: "#fff3d6", fontStyle: "bold",
+    }).setOrigin(.5).setDepth(10);
+    this.tweens.add({ targets: hint, alpha: .55, duration: 800, yoyo: true, repeat: -1 });
+    this.add.text(cx, 510, "10 cidades  •  10 Selos  •  Sua jornada começa em Aldeia Primor", {
+      fontFamily: "monospace", fontSize: "12px", color: "#fff4d9",
+      stroke: "#31583e", strokeThickness: 3,
+    }).setOrigin(.5).setDepth(8);
 
     const start = () => this.scene.start("World");
     this.input.keyboard.once("keydown-ENTER", start);
     this.input.keyboard.once("keydown-SPACE", start);
     this.input.once("pointerdown", start);
     if (window.GameState && window.GameState.loadedSave) {
-      hint.setText("ENTER: continuar  ·  N: nova jornada (apaga o save)");
+      hint.setText("ENTER: continuar  ·  N: nova jornada");
       this.input.keyboard.once("keydown-N", () => {
         const accepted = window.confirm("Começar uma nova jornada? O salvamento atual será apagado.");
         if (!accepted) return;
