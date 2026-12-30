@@ -98,7 +98,8 @@
       if (playerTexture === "gba_player") this.player.setScale(2);
       this.player.setCollideWorldBounds(true);
       // Corpo de colisão concentrado nos pés, como nos RPGs top-down de GBA.
-      this.player.setSize(18, 18).setOffset(7, 29);
+      if (playerTexture === "gba_player") this.player.setSize(10, 8).setOffset(3, 23);
+      else this.player.setSize(18, 18).setOffset(7, 29);
       this.player.setDepth(10);
       this.player.setData("isPlayer", true);
       this.playerFacing = "down";
@@ -407,32 +408,26 @@
       root.__LUKELEVEL_BOOT_STAGE = "buildWorld: fundo criado";
       if (typeof console !== "undefined" && console.info) console.info("[LukeLevel boot] buildWorld: fundo criado");
 
-      // ---------- bordas do retângulo da cidade (muro de pedra com aberturas) ----------
-      const border = this.add.graphics().setDepth(5);
-      border.fillStyle(0x6e6e7a, 1);
-      const fence = (tx, ty, w, h) => {
-        border.fillRect(tx * TILE, ty * TILE, w * TILE, 6); // topo do muro
-        border.fillStyle(0x8a8a96, 1);
-        for (let i = 0; i < w; i++) border.fillRect(tx * TILE + i * TILE + 4, ty * TILE - 4, 6, 10);
-        border.fillStyle(0x6e6e7a, 1);
-      };
-      // muro superior/inferior/esquerdo/direito (4 aberturas: N/E/S/W — uma por rota)
-      const gaps = this.boundaryGaps(city);
-      border.fillStyle(0x6e6e7a, 1);
-      // desenha o muro tile a tile exceto nos gaps
-      for (let x = cityRect.x; x < cityRect.x + cityRect.w; x++) {
-        if (!gaps.top.includes(x)) border.fillRect(x * TILE, (cityRect.y) * TILE, TILE, 8);
-        if (!gaps.bottom.includes(x)) border.fillRect(x * TILE, (cityRect.y + cityRect.h - 1) * TILE, TILE, 8);
+      // ---------- bordas naturais da cidade ----------
+      // Sem muralha cinza artificial: a vegetação e o relevo fazem a transição
+      // para as rotas. Os limites físicos continuam garantidos por createAreaBounds.
+      const border = this.add.graphics().setDepth(4);
+      border.fillStyle(0x376c3a, 0.45);
+      for (let x = cityRect.x + 1; x < cityRect.x + cityRect.w - 1; x += 2) {
+        if (!gaps.top.some(v => Math.abs(v - x) < 2)) {
+          border.fillRect(x * TILE + 5, cityRect.y * TILE + 3, 22, 5);
+          border.fillStyle(0x75a958, 0.8); border.fillRect(x * TILE + 8, cityRect.y * TILE + 1, 12, 3);
+          border.fillStyle(0x376c3a, 0.45);
+        }
+        if (!gaps.bottom.some(v => Math.abs(v - x) < 2)) {
+          border.fillRect(x * TILE + 5, (cityRect.y + cityRect.h - 1) * TILE + 24, 22, 5);
+          border.fillStyle(0x75a958, 0.8); border.fillRect(x * TILE + 8, (cityRect.y + cityRect.h - 1) * TILE + 22, 12, 3);
+          border.fillStyle(0x376c3a, 0.45);
+        }
       }
-      for (let y = cityRect.y; y < cityRect.y + cityRect.h; y++) {
-        if (!gaps.left.includes(y)) border.fillRect((cityRect.x) * TILE, y * TILE, TILE, 8);
-        if (!gaps.right.includes(y)) border.fillRect((cityRect.x + cityRect.w - 1) * TILE, y * TILE, TILE, 8);
-      }
-      // estacas dos muros
-      border.fillStyle(0x8a8a96, 1);
-      for (let x = cityRect.x; x < cityRect.x + cityRect.w; x += 2) {
-        if (!gaps.top.includes(x)) border.fillRect(x * TILE + 4, cityRect.y * TILE - 4, 8, 12);
-        if (!gaps.bottom.includes(x)) border.fillRect(x * TILE + 4, (cityRect.y + cityRect.h) * TILE - 4, 8, 12);
+      for (let y = cityRect.y + 1; y < cityRect.y + cityRect.h - 1; y += 2) {
+        if (!gaps.left.some(v => Math.abs(v - y) < 2)) border.fillRect(cityRect.x * TILE + 2, y * TILE + 5, 5, 22);
+        if (!gaps.right.some(v => Math.abs(v - y) < 2) border.fillRect((cityRect.x + cityRect.w - 1) * TILE + 25, y * TILE + 5, 5, 22);
       }
 
       // ---------- caminhos além dos portões (ponto-limite) ----------
@@ -1114,12 +1109,18 @@
         this.playerFacing = Math.abs(vy) >= Math.abs(vx)
           ? (vy < 0 ? "up" : "down")
           : (vx < 0 ? "left" : "right");
+        if (playerTexture === "gba_player") this.player.setFlipX(this.playerFacing === "left");
         this.player.anims.play(`player-walk-${this.playerFacing}`, true);
       } else {
         this.player.setVelocity(0, 0);
         this.player.anims.stop();
-        const facingRow = { down: 0, up: 1, left: 2, right: 3 }[this.playerFacing || "down"];
-        this.player.setFrame(facingRow * 3); // pose parada conserva a última orientação
+        if (playerTexture === "gba_player") {
+          this.player.setFlipX(this.playerFacing === "left");
+          this.player.setFrame(this.playerFacing === "down" ? 0 : this.playerFacing === "up" ? 3 : 6);
+        } else {
+          const facingRow = { down: 0, up: 1, left: 2, right: 3 }[this.playerFacing || "down"];
+          this.player.setFrame(facingRow * 3);
+        } // pose parada conserva a última orientação
       }
 
       // interação (E / Enter / Espaço)
