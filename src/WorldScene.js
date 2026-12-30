@@ -746,14 +746,20 @@
       } else if (kind === "market") {
         this.npcs.push(mkNpc("npc_b", 7, 2, "Mercador", "market", ""));
       } else {
-        const lines = [
-          "Bem-vindo(a) à minha casa! Sirva-se de chá, faz bem depois da estrada.",
-          "Moro aqui desde a Ruptura. Os elementais adoram esta cidade.",
-          "O Centro de Cura é logo ali — cuide bem dos seus elementais!",
-          "Cruze os portões das bordas para conhecer as outras nove cidades!",
-          "A praça é o coração da cidade. O mato alto guarda os elementais mais jovens.",
-        ];
-        const line = lines[(this.interior.houseIndex + city.id) % lines.length];
+        const houseTalk = {
+          1: ["Aldeia Primor é pequena, mas daqui saem grandes jornadas. Marta costuma dizer que coragem vale mais que fama.", "Os campos perto da aldeia são ótimos para conhecer os primeiros Elementais. Só não se afaste sem suprimentos!", "Quando era criança, eu achava que o mundo terminava na floresta. Agora vejo treinadores voltando de cidades que nem conheço."],
+          2: ["Em Lagoa Serena, aprendemos a observar antes de agir. A água muda de humor com o vento — e os treinadores também.", "Marina não entrega vitória fácil. Ela acredita que paciência é tão importante quanto força.", "Os riachos daqui escondem Elementais tímidos. Caminhe devagar e mantenha algumas Orbes na mochila."],
+          3: ["Porto Maré Alta vive de histórias de viajantes. Cada barco traz uma novidade e cada treinador, uma rivalidade.", "Capitão Bento respeita quem sabe se preparar. Não adianta vencer um duelo e esquecer de curar a equipe.", "Se ouvir alguém falar de uma rota secreta, pergunte aos pescadores. Eles conhecem cada enseada."],
+          4: ["Brasa Viva nunca dorme: as forjas trabalham cedo e tarde. Rhea diz que estratégia é o fogo que não se apaga.", "As trilhas quentes são perigosas, mas alguns Elementais adoram o calor das pedras.", "Compre suprimentos antes de explorar as fendas. Uma boa aventura começa com uma mochila organizada."],
+          5: ["O nascer do sol no Vale da Aurora é famoso em toda LukeLevel. Solene prefere treinadores que pensam antes de atacar.", "As pradarias mudam de cor ao amanhecer. Há Elementais raros que só aparecem quando a região está tranquila.", "Não confunda beleza com facilidade: os duelos daqui exigem uma equipe equilibrada."],
+          6: ["No Penhasco do Sol, o vento pode mudar em minutos. Solano ensina que resistência também é uma forma de força.", "As trilhas de montanha têm bons itens escondidos, mas cuidado com os caminhos estreitos.", "Dizem que existe uma subida ainda mais alta, onde as nuvens parecem tocar o chão. É uma caminhada para treinadores experientes."],
+          7: ["Alto Céu é lugar de quem gosta de velocidade. Aeliana sempre encontra um jeito de surpreender os adversários.", "Olhe para cima ao explorar: algumas passagens parecem impossíveis até você encontrar o caminho certo.", "Os Elementais de vento gostam de liberdade. Talvez por isso sejam tão difíceis de acompanhar nas trilhas."],
+          8: ["Vila Crepúsculo fica mais bonita quando o sol se despede. Vela conhece cada trilha e cada história do bosque.", "As ruínas são antigas, mas ninguém aqui precisa desvendar seus segredos para viver uma boa aventura.", "No bosque, não tenha pressa. Algumas espécies raras aparecem quando o viajante aprende a escutar a natureza."],
+          9: ["Aldeia Sussurro é quieta, mas suas trilhas são longas. Liana costuma testar quem chega sem preparo.", "A floresta guarda caminhos que não aparecem nos mapas comuns. Explore com cuidado e volte se precisar.", "Os moradores daqui preferem falar pouco. Mas se você ajudar alguém, logo descobrirá que todos conhecem uma boa história."],
+          10: ["Pedrânia foi construída entre pedras antigas. A Anciã Rocha diz que cada treinador precisa encontrar seu próprio ritmo.", "O Campo de Pedras é ótimo para explorar, mas não subestime os Elementais que vivem por lá.", "Com dez Selos, você poderá disputar o Torneio dos Dez Selos. Até lá, aproveite cada cidade e cada duelo."],
+        };
+        const lines = houseTalk[city.id] || ["Bem-vindo(a)! Explore a cidade, converse com os moradores e cuide dos seus Elementais."];
+        const line = lines[this.interior.houseIndex % lines.length];
         const tex = ["npc_a", "npc_b", "npc_c"][this.interior.houseIndex % 3];
         this.npcs.push(mkNpc(tex, 8, 4, "Morador", null, line));
       }
@@ -1170,10 +1176,23 @@
 
   function createNpcs(scene, city) {
     const npcs = [];
+    const cityVoices = {
+      1: ["Aldeia Primor é o ponto de partida de muita gente. Marta está recebendo novos treinadores na praça.", "O Bookp registra as espécies que você encontra. Capture, cuide e veja suas evoluções nos níveis 16 e 32.", "Os Elementais selvagens aparecem em mato alto e floresta. Só os estágios iniciais vivem por aqui."],
+      2: ["Bem-vindo a Lagoa Serena! Marina espera treinadores que saibam manter a calma mesmo quando a batalha aperta.", "A água daqui alimenta campos e riachos. É comum encontrar Elementais que gostam de lugares úmidos.", "Não basta capturar: treine sua equipe e aprenda os tipos antes de desafiar Marina."],
+      3: ["Porto Maré Alta é uma cidade de viajantes. Capitão Bento quer ver se você sabe duelar contra pessoas, não só contra selvagens.", "O porto conecta histórias e mercadorias. O Market compra e vende suprimentos para sua próxima rota.", "Explore os píeres e as margens: a região tem habitats diferentes a poucos passos da praça."],
+      4: ["Brasa Viva cresceu ao redor das forjas. Rhea, a Forjadora, vai testar sua estratégia e a força da equipe.", "O calor das rochas atrai Elementais de Fogo. Mas uma trilha quente pode cansar até um treinador experiente.", "A partir daqui, as rotas se dividem: Vale da Aurora ou Penhasco do Sol. Escolha seu caminho!"],
+      5: ["O Vale da Aurora é conhecido por suas pradarias e pelo céu claro. Solene valoriza precisão e equilíbrio.", "Algumas espécies raras preferem a luz suave do amanhecer. Explore os campos sem se limitar à estrada principal.", "Uma equipe versátil costuma vencer mais que um único Elemental muito forte."],
+      6: ["Penhasco do Sol é uma região de altitude. Solano acredita que resistência se conquista passo a passo.", "Cavernas e encostas podem esconder itens e encontros mais difíceis. Prepare-se antes de subir.", "Há rumores de Picos da Tempestade além das trilhas altas. É uma aventura opcional para quem estiver pronto."],
+      7: ["Alto Céu é famoso por suas passagens elevadas e treinadores velozes. Aeliana vai exigir reflexos e estratégia.", "Observe as placas: algumas rotas levam a atalhos, outras a desafios que podem esperar.", "Elementais de Vento são rápidos, mas uma equipe bem planejada consegue acompanhar qualquer ritmo."],
+      8: ["Vila Crepúsculo tem bosques, ruínas e histórias antigas. Vela prefere duelos que premiem adaptação.", "As ruínas são parte da paisagem local. Ninguém precisa resolver seus mistérios para conquistar os Selos.", "A Clareira dos Ecos fica escondida nas trilhas. Moradores falam de espécies raras, não de grandes profecias."],
+      9: ["Aldeia Sussurro parece distante, mas suas trilhas conectam várias regiões. Liana desafia quem chega com coragem.", "A floresta tem caminhos alternativos. Eles podem ser difíceis, mas guardam itens e Elementais diferentes.", "A melhor forma de conhecer uma cidade é conversar com quem vive nela e explorar sem pressa."],
+      10: ["Pedrânia é a última grande prova regional. A Anciã Rocha espera uma equipe preparada para conquistar o Selo Pedra.", "O Campo de Pedras tem formações curiosas e Elementais resistentes. A exploração por lá é opcional, mas recompensadora.", "Conquiste os dez Selos e você poderá entrar no Torneio dos Dez Selos para desafiar o Campeão."],
+    };
+    const voice = cityVoices[city.id] || ["Bem-vindo(a)! Explore a cidade, converse com os moradores e cuide dos seus Elementais."];
     const people = [
-      { name: "Moradora", tex: "npc_a", special: "quest", line: `Bem-vindo(a) a ${city.name}! O mato alto guarda elementais — pise nele com cuidado.` },
-      { name: "Estudioso", tex: "npc_b", line: "Estudo o Bookp há anos. Capture, registre e evolua: nos níveis 16 e 32 os elementais mudam!" },
-      { name: "Caçadora", tex: "npc_c", line: "Na natureza só surgem os mais jovens, estágio inicial. As evoluções vêm do seu cuidado. Boa sorte!" },
+      { name: "Moradora", tex: "npc_a", special: "quest", line: voice[0] },
+      { name: "Estudioso", tex: "npc_b", line: voice[1] },
+      { name: "Treinadora viajante", tex: "npc_c", line: voice[2] },
     ];
     const c = city.cityCenterTile;
     const spots = [[-2, 2], [2, -2], [0, 4]];
