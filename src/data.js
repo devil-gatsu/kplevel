@@ -390,7 +390,6 @@
       if (!item) return false;
       if (!this.spendFragments(item.price)) return false;
       this.inventory[item.invKey] = (this.inventory[item.invKey] || 0) + 1;
-      if (itemId === "repelente") this.repelSteps = (this.repelSteps || 0) + 100;
       this.save();
       return true;
     },
