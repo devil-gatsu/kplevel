@@ -164,11 +164,11 @@ novas e cumprir missões.
 
 ## 8. Critérios de aceite (roteiro de teste manual)
 
-- [x] Consigo andar de Primor até Lagoa Serena sem ficar preso em colisões
-- [x] Cada cidade tem casa(s), Centro de Cura funcional e Market abrindo a loja
-- [x] Entrar no mato/floresta gera encontros só com espécies daquela área
-- [x] Nenhum encontro acontece em caminho, praça ou dentro da cidade
-- [x] Capturar registra a espécie no Bookp (40 entradas)
-- [x] Desmaiar faz acordar no último Centro de Cura visitado, com a equipe curada
-- [x] Derrotar o Guardião concede o Selo da cidade
-- [x] Com 10 Selos, consigo chegar ao Coração Partido e enfrentar o Primiero
+- [ ] Consigo andar de Primor até Lagoa Serena sem ficar preso em colisões
+- [ ] Cada cidade tem casa(s), Centro de Cura funcional e Market abrindo a loja
+- [ ] Entrar no mato/floresta gera encontros só com espécies daquela área
+- [ ] Nenhum encontro acontece em caminho, praça ou dentro da cidade
+- [ ] Capturar registra a espécie no Bookp (40 entradas)
+- [ ] Desmaiar faz acordar no último Centro de Cura visitado, com a equipe curada
+- [ ] Derrotar o Guardião concede o Selo da cidade
+- [ ] Com 10 Selos, consigo chegar ao Coração Partido e enfrentar o Primiero
