@@ -50,6 +50,9 @@
 - Melhorar HUD, feedback de interação, menus de itens, Bookp e Market para desktop e celular.
 - Garantir que textos e menus não sejam cortados na resolução FIT, em especial telas de Bookp/Market e diálogos longos.
 - Harmonizar arte de cidade, edifícios, interiores, NPCs e criaturas; revisar escala e colisões dos sprites.
+- Redesenhar a tela inicial com identidade visual da Era da Exploração, título, chamada de campanha e instrução de entrada.
+- Adicionar falas específicas para moradores e casas nas dez cidades, apresentando costumes, rotas, habitats, Líderes e objetivos regionais sem aprofundar a lore da Ruptura.
+- Registrar a direção de personagens, diálogos e lore em `docs/characters-city-dialogue-season1.md`.
 - Melhorar tutorial inicial para ensinar movimento, interação, encontro, captura, cura, Market e Bookp.
 
 ### Persistência
