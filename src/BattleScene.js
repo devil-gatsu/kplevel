@@ -100,7 +100,7 @@
       arena.lineStyle(4, 0x66865c, 1); arena.strokeEllipse(205, 370, 278, 60);
 
       // Molduras dos painéis de estado e da caixa de diálogo.
-      const panels = this.add.graphics().setDepth(1);
+      const panels = this.add.graphics().setDepth(0);
       const panel = (x, y, w, h) => {
         panels.fillStyle(0x203c3a, 0.94); panels.fillRoundedRect(x, y, w, h, 8);
         panels.lineStyle(3, 0x52745e, 1); panels.strokeRoundedRect(x, y, w, h, 8);
