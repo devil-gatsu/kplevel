@@ -63,6 +63,15 @@ recebem bônus de 25%.
 4. O jogo abrirá no navegador em `http://127.0.0.1:8000`.
 5. Mantenha a janela preta do servidor aberta durante o jogo. Para parar, feche-a ou pressione `Ctrl+C`.
 
+### Controles
+
+- **WASD / setas:** movimentar o personagem.
+- **E / Enter / Espaço:** interagir com NPCs, placas e prédios.
+- **B:** abrir o Bookp.
+- **I:** abrir o inventário e usar Poção, Elixir Total ou Repelente fora de batalha.
+- **Esc:** fechar o inventário ou sair de telas secundárias.
+- **Celular/tablet:** controles virtuais de direção, ação e Bookp aparecem na tela.
+
 ### Iniciar pelo terminal
 
 Na pasta raiz do projeto:
